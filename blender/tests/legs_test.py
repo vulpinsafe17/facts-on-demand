@@ -34,7 +34,9 @@ ACTS = {
 
 
 def finish(ch, F):
-    if hasattr(A, "L"):
+    if hasattr(A, "solve"):
+        A.solve(ch, F)
+    elif hasattr(A, "L"):
         A.L.solve(ch, F)
 
 

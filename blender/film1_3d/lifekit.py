@@ -862,7 +862,7 @@ def walker(era, p0, p1, t0, t1, F, seed, acting, run=False):
     ch.root.rotation_euler = (0, 0, d)
     acting.idle(ch, F, seed=seed)
     acting.walk(ch, t0, t1, p1[:2], run)
-    acting.L.solve(ch, F)
+    acting.solve(ch, F)
     reg(ch.root, 0.5, 0.9)
     return ch
 

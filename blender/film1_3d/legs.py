@@ -56,6 +56,7 @@ class Motion:
         self.z0 = z
         self.air = {}                      # frame -> root height above the ground
         self.hips = []                     # list of {frame: dz}, added together
+        self.shifts = []                   # sideways weight shifts, added together
         self.hip_x = abs(ch.legs[1].location.x)
         self.feet = [{1: self.neutral(0, 1)}, {1: self.neutral(1, 1)}]
 
@@ -94,6 +95,12 @@ class Motion:
             for f in range(f0, f1 + 1):
                 d[f] = lerp(a, b, ss((f - f0) / max(1, f1 - f0)))
         self.hips.append(d)
+
+    def shift(self, pts):
+        """Weight over one leg: hips move sideways, the feet stay."""
+        n = len(self.hips)
+        self.dip(pts)
+        self.shifts.append(self.hips.pop(n))
 
     def step(self, i, f0, f1, to, height=0.07):
         a = self.foot_at(i, f0)
@@ -282,6 +289,7 @@ def solve(ch, F):
     pos, rz, air = _filled(m.pos, F, m.pos[1]), _filled(m.rz, F, m.rz[1]), _filled(m.air, F)
     feet = [_filled(m.feet[i], F, m.feet[i][1]) for i in (0, 1)]
     want = [HIP_REST + min(0.0, sum(d.get(f, 0.0) for d in m.hips)) for f in range(F + 2)]
+    sway = [sum(d.get(f, 0.0) for d in m.shifts) for f in range(F + 2)]
     # hips never higher than the standing legs can reach (smoothed, so the body rises and sinks softly)
     cap = []
     for f in range(F + 2):
@@ -291,7 +299,7 @@ def solve(ch, F):
             if ft.z > m.z0 + 0.012:
                 continue
             ax, ay, az = ft.ankle()
-            side = (-1 if i == 0 else 1) * m.hip_x
+            side = (-1 if i == 0 else 1) * m.hip_x + sway[f]
             hx, hy = pos[f][0] + math.cos(rz[f]) * side, pos[f][1] + math.sin(rz[f]) * side
             dd = REACH ** 2 - (ax - hx) ** 2 - (ay - hy) ** 2
             c = min(c, az - m.z0 - air[f] + math.sqrt(max(0.02, dd)))
@@ -302,6 +310,9 @@ def solve(ch, F):
     low = [min(win(cap, f)) for f in range(F + 2)]
     hz = [min(cap[f], sum(win(low, f)) / len(win(low, f))) for f in range(F + 2)]
     bakers = {}
+    ch.root_path = [(pos[f][0], pos[f][1], m.z0 + air[f]) for f in range(F + 2)]
+    ch.rz_path, ch.hip_path, ch.sway_path, ch.foot_path = rz, hz, sway, feet
+    ch.leg_path = [[(0.0,) * 5] * (F + 2) for _ in (0, 1)]
 
     def put(o, path, f, v):
         if (o.name, path) not in bakers:
@@ -312,14 +323,14 @@ def solve(ch, F):
     for f in range(1, F + 1):
         put(ch.root, "location", f, (pos[f][0], pos[f][1], m.z0 + air[f]))
         put(ch.root, "rotation_euler", f, (0, 0, rz[f]))
-        put(ch.hips, "location", f, (0, 0, hz[f]))
+        put(ch.hips, "location", f, (sway[f], 0, hz[f]))
         for i in (0, 1):
             lg, kn, an = ch.legs[i], ch.knees[i], ch.ankles[i]
             ft = feet[i][f]
             ax, ay, az = ft.ankle()
             wx, wy = ax - pos[f][0], ay - pos[f][1]             # ankle target in hip space
             c, s = math.cos(-rz[f]), math.sin(-rz[f])
-            dx = wx * c - wy * s - lg.location.x
+            dx = wx * c - wy * s - sway[f] - lg.location.x
             dy = wx * s + wy * c
             dz = az - m.z0 - air[f] - hz[f]
             yaw = wrap(ft.yaw - rz[f])
@@ -333,6 +344,7 @@ def solve(ch, F):
             al = math.atan2(ty, math.sqrt(tx * tx + dz * dz))
             th = al - math.acos(max(-1, min(1, (THIGH ** 2 + d * d - SHIN ** 2) / (2 * THIGH * d))))
             kb = math.pi - math.acos(max(-1, min(1, (THIGH ** 2 + SHIN ** 2 - d * d) / (2 * THIGH * SHIN))))
+            ch.leg_path[i][f] = (th, gam, yaw, kb, ft.pitch)
             put(lg, "rotation_euler", f, (th, gam, yaw))
             put(kn, "rotation_euler", f, (kb, 0, 0))            # > 0: the knee bends the human way
             up = Matrix.Rotation(gam, 3, "Y") @ Matrix.Rotation(th + kb, 3, "X")

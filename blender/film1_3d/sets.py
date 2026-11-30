@@ -191,7 +191,7 @@ def candle(name, loc, h=0.18, light_=True, e=25):
     cyl(name, 0.03, h, (loc[0], loc[1], loc[2] + h / 2), mat("wax2", "#f4ead0", 0.6), verts=12)
     ball(name + "fl", 0.018, (loc[0], loc[1], loc[2] + h + 0.03), mat("flame", "#ffb040", 0.5, emit=12), scale=(1, 1, 1.8), seg=12)
     if light_:
-        point((loc[0], loc[1], loc[2] + h + 0.08), e, (1, 0.7, 0.4), 0.05)
+        point((loc[0], loc[1], loc[2] + h + 0.08), e * 0.4, (1, 0.74, 0.48), 0.06)      # faces near a candle must not burn out
 
 
 def room(w, d, h, wall="#c8b89a", floor=None, back_windows=0, side=True, wall_m=None, ceiling=True, window_col="#9ac4e8", window_emit=1.0):
@@ -286,6 +286,7 @@ def s_throne_hall(F):
         ball(f"torchf{x}", 0.1, (x, 7.9, 3.0), mat("flame", "#ffb040", 0.5, emit=12), scale=(1, 1, 1.6))
         point((x, 7.6, 3.1), 300, (1, 0.7, 0.4), 0.2)
     area((0, -4, 6), (math.radians(60), 0, 0), 700, 10, (1, 0.9, 0.75))
+    area((0, 2.2, 4.4), (math.radians(60), 0, 0), 150, 3, (1, 0.93, 0.82))      # the king's face
     area((0, 8.5, 5), (math.radians(-90), 0, 0), 300, 8, (1, 0.92, 0.75))
     return dict(focus=(0, 6.6, 1.6))
 

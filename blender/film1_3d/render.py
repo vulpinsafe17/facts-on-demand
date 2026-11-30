@@ -13,6 +13,8 @@ import acting as A
 import sets as SETS
 import life as LIFE
 import lifekit
+import ballplay as BP
+import body as BODY
 _PLAN = (sys.argv[sys.argv.index("--plan") + 1] if "--plan" in sys.argv else "test")
 if _PLAN == "full":
     import plan_full as plan
@@ -52,7 +54,10 @@ def _hand(ch, which):
     return ch.elbows[i]
 
 
-def build_props(seg, cast, F, info):
+FACE_CAM = []
+
+
+def build_props(seg, cast, F, info, full=None):
     def res(v):
         if isinstance(v, str) and v.startswith("top"):
             return info.get("top", 0.8) + float(v[3:] or 0)
@@ -71,7 +76,8 @@ def build_props(seg, cast, F, info):
             k.box(name + "txt2", (0.4, 0.012, 0.03), (0, -0.002, 0.0), k.mat("inkline", "#3a2414"), o)
             k.cyl(name + "seal", 0.06, 0.02, (0, -0.012, -0.16), k.mat("wax", "#a8141a", 0.3), o, rot=(math.pi / 2, 0, 0))
             if kind == "scroll_open_hand":
-                o.parent = _hand(cast[a[0]], a[1]); o.location = (0, -0.12, -0.25)
+                o.parent = _hand(cast[a[0]], a[1]); o.location = (0, -0.06, -0.3)
+                FACE_CAM.append(o)                # the text is turned to the viewer
             else:
                 o.location = a[0]; o.rotation_euler = (-1.2, 0, 0)
         elif kind.startswith("cujuball") or kind.startswith("leatherball"):
@@ -79,7 +85,11 @@ def build_props(seg, cast, F, info):
             mode = kind.split("_")[1]
             if mode == "path":
                 b = mk(name, a[0][0][1])
-                A.path(b, a[0], spin=(6, 2, 0))
+                pos, notes = BP.plan(seg, cast, a[0], F)
+                if pos:
+                    BP.key_ball(b, pos, F)
+                    p[2][:] = [(q / 30, tuple(pos[min(F, q + 1)])) for q in range(0, F, 6)]      # the real path, for clear_view
+                print("  check: ball", "; ".join(notes) or "no contact")
             elif mode == "still":
                 mk(name, a[0])
             elif mode == "spin":
@@ -149,6 +159,15 @@ def build_props(seg, cast, F, info):
         elif kind == "golfclub":
             o = c3.tube(name, [(0, 0, 0), (0, -0.02, -0.75), (0, -0.09, -0.8)], 0.012, k.mat("hickory", "#7a5a3a", 0.5))
             o.parent = _hand(cast[a[0]], a[1]); o.location = (0, -0.03, -0.2)
+        elif kind == "golfball":        # a[0] struck at, a[1] from, a[2] lands
+            o = k.ball(name, 0.035, a[1], k.mat("golfball", "#f4f0e4", 0.5), seg=16)
+            f0 = A.f(a[0])
+            for q in range(0, 61):
+                u = q / 60
+                o.location = tuple(x + (y - x) * u for x, y in zip(a[1], a[2]))
+                o.location.z += 4 * 2.6 * u * (1 - u)
+                o.keyframe_insert("location", frame=f0 + q)
+            o.location = a[1]; o.keyframe_insert("location", frame=max(1, f0 - 1))
         elif kind == "goal":            # a[0] loc, a[1] 'tape'|'bar'|'net'
             white = k.mat("line", "#f4f4f4", 0.6)
             x, y, z = a[0]
@@ -194,6 +213,47 @@ def face_camera(seg):
             new = want + math.copysign(MAX_TURN, d)
             print(f"  check: {c['id']} turned towards the camera ({math.degrees(d):.0f} -> {math.degrees(MAX_TURN * (1 if d > 0 else -1)):.0f} deg)")
             c["rz"] = new
+
+
+def cam_at(cam, u):
+    """Camera position at u = 0..1 of the shot."""
+    if cam["kind"] == "push":
+        return tuple(a + (b - a) * u for a, b in zip(cam["p0"], cam["p1"]))
+    if cam["kind"] == "orbit":
+        a, c = cam["a0"] + (cam["a1"] - cam["a0"]) * u, cam["c"]
+        return (c[0] + math.sin(a) * cam["r"], c[1] - math.cos(a) * cam["r"], c[2])
+    ks = cam["k"]
+    t = u * cam.get("dur", ks[-1][0])
+    for (t0, p0, _), (t1, p1, _) in zip(ks, ks[1:]):
+        if t0 <= t <= t1:
+            v = (t - t0) / max(1e-6, t1 - t0)
+            return tuple(a + (b - a) * v for a, b in zip(p0, p1))
+    return ks[-1][1] if t > ks[-1][0] else ks[0][1]
+
+
+def keep_faces(seg, cast, dur):
+    """During the shot: whoever has turned more than 70 deg away from the camera (after a walk, or because the camera moved)
+    steps round to a 3/4 view as soon as nothing else is going on."""
+    cam = dict(seg["cam"], dur=dur)
+    for cid, ch in cast.items():
+        m = A.L.motion(ch)
+        busy = A.spans(seg.get("acts", []), cid)
+        t = 0.3
+        while t < dur - 0.8:
+            hit = next((b for b in busy if b[0] - 0.5 < t < b[1]), None)
+            if hit:
+                t = hit[1] + 0.05
+                continue
+            x, y = m.pos_at(A.f(t))
+            c = cam_at(cam, min(1, (t + 0.6) / dur))
+            want = math.atan2(c[0] - x, -(c[1] - y))
+            d = (m.rz_at(A.f(t)) - want + math.pi) % math.tau - math.pi
+            if abs(d) > math.radians(70):
+                new = want + math.copysign(math.radians(45), d)
+                m.turn(A.f(t), A.f(t + 0.5), new)
+                print(f"  check: {cid} steps round to the camera at {t:.1f}s")
+                t += 1.0
+            t += 0.4
 
 
 def _toe_world(ch, leg, frame):
@@ -289,6 +349,7 @@ def build_segment(seg, F, shot_start=0.0):
     import copy
     seg = copy.deepcopy(seg)
     face_camera(seg)
+    BP.add_catches(seg, F / 30.0)
     info = SETS.SETS[seg["set"]](F) or {}
     LIFE.dress(seg["set"], F, A)             # living background (owner 2026-11-30: no empty scenes)
     cast = {}
@@ -303,23 +364,31 @@ def build_segment(seg, F, shot_start=0.0):
         cast[c["id"]] = ch
     dur = F / 30.0
     A.WORDS, A.SHOT_START = WORDS, shot_start
+    for p in seg.get("props", []):
+        if len(p) > 3 and isinstance(p[3], str) and p[3].startswith("hand") and p[2] in cast:
+            BODY.state(cast[p[2]]); cast[p[2]].busy_hands.add(1 if p[3] == "hand1" else 0)
     for act in seg.get("acts", []):
         cid, name, *args = act
         if cid not in cast:
             continue
-        if name in ("cheer", "ears", "angry", "talk", "write") and len(args) >= 2:
-            args[1] = min(args[1], dur - 0.3)
+        if name in ("cheer", "ears", "angry", "talk", "write", "catch") and len(args) >= 2:
+            args[1] = min(args[1], dur - 0.3) if name != "catch" else args[1]
             if args[1] <= args[0]:
                 continue
         try:
             A.ACTS[name](cast[cid], *args)
         except Exception as e:
             print("act failed", act, e)
+    keep_faces(seg, cast, dur)
+    A.fill_gaps(seg.get("acts", []), cast, dur)
     for ch in cast.values():
-        A.L.solve(ch, F)                     # feet, knees and hips (planted feet never slide)
-    ball_contacts(seg, cast)
-    build_props(seg, cast, F, info)
+        A.solve(ch, F)                     # feet, knees and hips (planted feet never slide)
+    build_props(seg, cast, F, info, seg)
     build_camera(seg["cam"], F)
+    for o in FACE_CAM:
+        c = o.constraints.new("TRACK_TO")
+        c.target, c.track_axis, c.up_axis = sc.camera, "TRACK_NEGATIVE_Y", "UP_Z"
+    FACE_CAM.clear()
     fit_kicks(seg, cast)
     frame_check(seg, cast)
     lifekit.clear_view(seg, cast, F)
