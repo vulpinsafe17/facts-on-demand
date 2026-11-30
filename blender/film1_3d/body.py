@@ -11,6 +11,7 @@ FADE_IN, FADE_OUT = 6, 9
 CH = ("head", "torso", "arm0", "arm1", "el0", "el1")
 HEAD_C, HEAD_R = 0.33, 0.40          # skull centre above the neck pivot, radius with hair
 UPPER, HAND = 0.21, 0.215            # shoulder-elbow, elbow-hand
+BALL_R, MITT = 0.13, 0.068           # the mittens press 1.2 cm into the leather: a grip, never a gap
 
 
 def ss(u):
@@ -51,6 +52,7 @@ def state(ch):
         ch.layers = {c: [] for c in CH}
         ch.owner = {o.name: c for c, o in pivots(ch).items()}
         ch.busy_hands = set()
+        ch.grips = []
     return ch.layers
 
 
@@ -106,6 +108,88 @@ def _clear(ch, i, arm, el, head, touch):
     return a
 
 
+# ------------------------------------------------------------------ holding a ball
+def chest(ch):
+    return (0.0, -0.44, 0.22) if ch.spec["build"] == "round" else (0.0, -0.325, 0.21)
+
+
+def grip(ch, pts):
+    """Both hands hold a ball: [(frame, ball centre in torso space), ...]. The ball is where the hands are, the hands are ON it."""
+    state(ch)
+    ch.grips.append(sorted(pts))
+    ch.busy_hands.update((0, 1))
+
+
+def grips(ch):
+    """Grips in time order; a catch that leads into a throw is one single grip."""
+    state(ch)
+    out = []
+    for g in sorted(ch.grips):
+        if out and g[0][0] - out[-1][-1][0] <= 22:
+            end = out[-1][-1][0]
+            out[-1] = out[-1] + [p for p in g if p[0] > end]
+        else:
+            out.append(list(g))
+    return out
+
+
+def ball_local(g, f):
+    if f <= g[0][0]:
+        return Vector(g[0][1])
+    for (a, x), (b, y) in zip(g, g[1:]):
+        if a <= f <= b:
+            return Vector(x).lerp(Vector(y), ss((f - a) / max(1, b - a)))
+    return Vector(g[-1][1])
+
+
+def grip_at(ch, f):
+    """World position of the held ball, or None."""
+    for g in grips(ch):
+        if g[0][0] <= f <= g[-1][0]:
+            return base(ch, f) @ ball_local(g, f)
+    return None
+
+
+def _reach(sh, T, sd):
+    """Two-bone IK -> (upper arm matrix, elbow bend, how far the hand falls short)."""
+    d = T - sh
+    n = d.length
+    short = max(0.0, n - (UPPER + HAND - 0.002))
+    n = max(abs(UPPER - HAND) + 0.03, min(UPPER + HAND - 0.002, n))
+    u = d.normalized()
+    pole = Vector((sd * 0.9, 0.25, -0.75))
+    pole = (pole - u * pole.dot(u)).normalized()
+    ca = (UPPER ** 2 + n ** 2 - HAND ** 2) / (2 * UPPER * n)
+    e = u * (UPPER * ca) + pole * (UPPER * math.sqrt(max(0.0, 1 - ca * ca)))
+    up, fo = e.normalized(), (u * n - e).normalized()
+    z = -up
+    y = -(fo - up * fo.dot(up))
+    y = y.normalized() if y.length > 1e-5 else (up.cross(Vector((1, 0, 0)))).normalized()
+    x = y.cross(z).normalized()
+    return Matrix((x, z.cross(x), z)).transposed(), -math.acos(max(-1.0, min(1.0, up.dot(fo)))), short
+
+
+def hold_balls(ch, P, F):
+    ch.grip_short = 0.0
+    for g in grips(ch):
+        f0, f1 = g[0][0], g[-1][0]
+        for f in range(max(0, f0 - 9), min(F + 1, f1 + 8) + 1):
+            w = ss((f - f0 + 9) / 8) if f < f0 else 1 - ss((f - f1) / 8) if f > f1 else 1.0
+            gap = 0.09 * ss((f0 - f) / 6) if f < f0 else 0.07 * ss((f - f1) / 4) if f > f1 else 0.0
+            c = ball_local(g, f)
+            for i, sd in ((0, -1), (1, 1)):
+                n = Vector((sd * 0.95, 0.06, -0.3)).normalized()
+                A, bend, short = _reach(Vector(ch.arms[i].location), c + n * (BALL_R + MITT - 0.012 + gap), sd)
+                if f0 <= f <= f1:
+                    ch.grip_short = max(ch.grip_short, short)
+                for key, m in ((f"arm{i}", A), (f"el{i}", _R((bend, 0, 0)))):
+                    q = _R(P[key][f]).to_quaternion().slerp(m.to_quaternion(), w)
+                    P[key][f] = tuple(q.to_euler("XYZ", Euler(P[key][max(0, f - 1)])))
+        for i in (0, 1):                              # back to the acts without a jump of a whole turn
+            for f in range(max(1, f1 + 1), F + 2):
+                P[f"arm{i}"][f] = tuple(Euler(P[f"arm{i}"][f]).to_quaternion().to_euler("XYZ", Euler(P[f"arm{i}"][f - 1])))
+
+
 def bake(ch, F):
     lay = state(ch)
     P = {c: [None] * (F + 2) for c in CH}
@@ -133,6 +217,7 @@ def bake(ch, F):
             new.append(d[f] if n(d[f]) >= best[0] else tuple(x * k for x in d[best[1]]))
         for f in range(F + 2):
             arm[f] = tuple(a + b for a, b in zip(arm[f], new[f]))
+    hold_balls(ch, P, F)
     ch.P = P
     for c, o in pivots(ch).items():
         b = L._Baker(o, "rotation_euler")

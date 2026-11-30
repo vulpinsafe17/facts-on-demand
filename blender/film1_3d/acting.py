@@ -287,8 +287,11 @@ def hold_up(ch, t, side=1):
     key(ch.elbows[i], "rotation_euler", f(t + 0.6), (-0.8, 0, 0))
 
 
-def throw(ch, t):
+def throw(ch, t, ball=True):
     """Both hands ready, wind-up with the body, release at t, follow-through."""
+    if ball:
+        x, y, z = B.chest(ch)
+        B.grip(ch, [(f(t - 0.6), (x, y, z)), (f(t - 0.36), (x, y, z)), (f(t - 0.14), (x + (0.0 if ch.spec["build"] == "round" else 0.05), y + 0.03, z - 0.03)), (f(t), (x, y - (0.02 if ch.spec["build"] == "round" else 0.055), z + 0.08))])
     for h, pts in ((1, ((-0.6, None), (-0.4, (-1.15, -0.45, 0)), (-0.14, (0.55, -0.95, 0)), (0.03, (-1.75, -0.6, 0)), (0.25, (-0.9, -0.2, 0)), (0.7, None))),
                    (0, ((-0.6, None), (-0.4, (-1.1, 0.5, 0)), (-0.14, (-1.2, 0.6, 0)), (0.05, (0.35, 0.6, 0)), (0.7, None)))):
         for tt, e in pts:
@@ -301,13 +304,20 @@ def throw(ch, t):
 
 
 def catch(ch, t, t1):
-    """Both hands meet the ball in front of the chest and keep it there until t1."""
+    """Both hands close on the ball in front of the chest, give with it and keep it there until t1."""
+    x, y, z = B.chest(ch)
+    B.grip(ch, [(f(t), (x, y - (0.02 if ch.spec["build"] == "round" else 0.05), z + 0.06)), (f(t + 0.25), (x, y, z - 0.03)), (max(f(t + 0.45), f(t1)), (x, y, z))])
     for h, q in ((0, -1), (1, 1)):
         for tt, a, e in ((t - 0.4, None, 0), (t - 0.1, (-1.35, -q * 0.3, 0), -0.1), (t + 0.12, (-1.0, -q * 0.22, 0), -0.35), (max(t + 0.2, t1), (-1.0, -q * 0.22, 0), -0.35), (max(t + 0.2, t1) + 0.3, None, 0)):
             key(ch.arms[h], "rotation_euler", f(tt), a or _rest_arm(ch, h))
             key(ch.elbows[h], "rotation_euler", f(tt), (e, 0, 0))
     for tt, x in ((t - 0.3, 0), (t - 0.05, -0.04), (t + 0.15, 0.1), (t + 0.5, 0)):
         key(ch.torso, "rotation_euler", f(tt), (x, 0, 0))
+
+
+def carry(ch, F):
+    """Carries a ball in both hands through the whole shot."""
+    B.grip(ch, [(0, B.chest(ch)), (F + 2, B.chest(ch))])
 
 
 def hip(ch, t, side=1):

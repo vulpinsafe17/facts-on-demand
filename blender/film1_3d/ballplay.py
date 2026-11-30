@@ -5,6 +5,7 @@ between two contacts is one parabola (points in between only say how high); a ba
 import math
 from mathutils import Vector
 import body as B
+import legs as L
 
 FPS, R = 30, 0.13
 
@@ -24,10 +25,38 @@ def hold(ch, i, f):
     return h
 
 
+def brisk(seg, loc, walk):
+    """A throw between two people flies at throwing speed: it is held until then, and the arc never passes the thrower's face."""
+    for pr in seg.get("props", []):
+        if not pr[0].endswith("_path"):
+            continue
+        for n, a in enumerate(seg["acts"]):
+            if a[1] != "throw" or len(a) < 4 or not a[3]:
+                continue
+            pts = pr[2]
+            i = max([j for j, q in enumerate(pts) if a[2] - 0.62 <= q[0] <= a[2] + 0.06], default=None)
+            if i is None:
+                continue
+            j = next((j for j in range(i + 1, len(pts)) if pts[j][1][2] < 2.0 and any(min((Vector(pts[j][1]).xy - w).length for w in [loc[c].xy] + walk.get(c, [])) < 0.85 for c in loc if c != a[0])), None)
+            if j is None:
+                continue
+            D = (Vector(pts[j][1]).xy - Vector(pts[i][1]).xy).length
+            t = max(a[2], pts[j][0] - D / 4.4)
+            seg["acts"][n] = (a[0], "throw", t, True)
+            pts[i:j] = [(pts[i][0], pts[i][1]), (t, pts[i][1])] if pts[i][0] < t - 0.1 else [(t, pts[i][1])]
+
+
 def add_catches(seg, dur):
     """A path point at chest height beside somebody who does not kick or throw it there = he catches it and keeps it."""
     loc = {c["id"]: Vector(c["loc"]) for c in seg.get("cast", [])}
-    walk = {a[0]: a[4] for a in seg.get("acts", []) if a[1] == "walk"}
+    balls = [q for pr in seg.get("props", []) if pr[0].endswith("_path") for q in pr[2]]
+    seg["acts"] = [(*a[:3], any(a[2] - 0.62 <= q[0] <= a[2] + 0.06 and (Vector(q[1]).xy - loc[a[0]].xy).length < 1.0 for q in balls))
+                   if a[1] == "throw" and a[0] in loc and len(a) < 4 else a for a in seg.get("acts", [])]      # no ball = an empty gesture
+    walk = {}
+    for a in seg.get("acts", []):
+        if a[1] == "walk":
+            walk.setdefault(a[0], []).append(Vector(a[4][:2]))
+    brisk(seg, loc, walk)
     new = []
     for pr in seg.get("props", []):
         if not pr[0].endswith("_path"):
@@ -35,20 +64,20 @@ def add_catches(seg, dur):
         pts, n = pr[2], 0
         while n < len(pts):
             t, p = pts[n][0], Vector(pts[n][1])
-            near = sorted((min((p.xy - loc[c].xy).length, (p.xy - Vector(walk[c][:2])).length if c in walk else 9), c) for c in loc)
+            near = sorted((min([(p.xy - w).length for w in [loc[c].xy] + walk.get(c, [])]), c) for c in loc)
             c = near[0][1] if near and near[0][0] < 0.85 else None
             hits = [a for a in seg["acts"] if a[0] == c and a[1] in ("kick", "hip", "header") and abs(a[2] - t) < 0.2]
             thr = [a[2] for a in seg["acts"] if a[0] == c and a[1] == "throw" and a[2] >= t - 0.05]
             nxt = [q for q in pts[n + 1:] if (Vector(q[1]).xy - p.xy).length > 0.6]
             hits = hits or [a for a in seg["acts"] if a[0] == c and a[1] in ("kick", "hip", "header") and a[2] > t]      # still juggling
-            if c and 0.45 < p.z < 2.0 and not hits and t < dur - 0.3 and (t > 0.05 or thr):
+            if c and 0.45 < p.z < 2.1 and not hits and t < dur - 0.3 and (t > 0.05 or thr):
                 end = min(thr) - 0.35 if thr and (not nxt or min(thr) < nxt[0][0]) else (dur + 1 if not nxt else pts[[q[0] for q in pts].index(nxt[0][0]) - 1][0])
                 if end > t + 0.25:
                     new.append((c, "catch", t, end))
                 while n + 1 < len(pts) and pts[n + 1][0] <= end + 0.4 and (Vector(pts[n + 1][1]).xy - p.xy).length <= 0.6:
                     n += 1
             n += 1
-    seg["acts"] = list(seg.get("acts", [])) + new
+    seg["acts"] = [a for a in seg.get("acts", []) if not (a[1] == "holdup" and any(a[0] == c[0] and -0.8 < a[2] - c[2] < 1.2 for c in new))] + new
     return new
 
 
@@ -75,15 +104,15 @@ def plan(seg, cast, pts, F, r=R):
             mine = [i for i, (tt, _) in enumerate(pts) if t - 0.62 <= tt <= t + 0.06 and i not in used]
             if not mine:
                 continue
-            for q in range(fr(min(pts[i][0] for i in mine)), f + 2):
-                anchors.append(((q - 1) / FPS, "hand", hold(ch, 1, q)))
+            for q in range(max(1, fr(t - 0.62)), f + 1):
+                if B.grip_at(ch, q) is not None:
+                    anchors.append(((q - 1) / FPS, "hand", B.grip_at(ch, q)))
             used.update(mine)
         elif name == "catch":
             mine = [i for i, (tt, _) in enumerate(pts) if t - 0.02 <= tt <= a[3] + 0.02 and i not in used]
             for q in range(f, min(F + 1, fr(a[3])) + 1):
-                rz = ch.rz_path[min(q, F)]
-                mid = (B.hand_world(ch, 0, q) + B.hand_world(ch, 1, q)) / 2
-                anchors.append(((q - 1) / FPS, "hand", mid + Vector((math.sin(rz), -math.cos(rz), 0)) * r * 0.75))
+                if B.grip_at(ch, q) is not None:
+                    anchors.append(((q - 1) / FPS, "hand", B.grip_at(ch, q)))
             used.update(mine)
         elif name in ("hip", "header"):
             i = find(t, 0.15)
@@ -112,6 +141,12 @@ def plan(seg, cast, pts, F, r=R):
                     pos = hold(ch, 1 if (a[3] if len(a) > 3 else 1) > 0 else 0, q)
                 anchors.append(((q - 1) / FPS, "hand", pos))
             used.add(i)
+    for ch in cast.values():                      # held without a break from the catch to the release
+        for g in B.grips(ch):
+            got = [a for a in anchors if a[1] == "hand" and g[0][0] <= fr(a[0]) <= g[-1][0] and (B.grip_at(ch, fr(a[0])) - a[2]).length < 0.02]
+            if got:
+                anchors = [a for a in anchors if not any(a is b for b in got)]
+                anchors += [((q - 1) / FPS, "hand", B.grip_at(ch, q)) for q in range(max(1, g[0][0]), min(F + 1, g[-1][0]) + 1)]
     times, mids = sorted({t for t, _, _ in anchors}), []
     for i, (t, p) in enumerate(pts):
         if i in used or (any(abs(c - t) < 0.2 for c in times) and 0 < i < len(pts) - 1):
@@ -197,7 +232,7 @@ def plan(seg, cast, pts, F, r=R):
         for ch in cast.values():
             h = B.head_world(ch, f)
             d = pos[f] - h
-            if d.length < B.HEAD_R + r + 0.02:
+            if d.length < B.HEAD_R + r + 0.02 and B.grip_at(ch, f) is None:
                 pos[f] = h + (d if d.length > 1e-3 else Vector((0, -1, 0))).normalized() * (B.HEAD_R + r + 0.02)
                 pos[f].z = max(r, pos[f].z)
                 moved += 1
@@ -206,12 +241,20 @@ def plan(seg, cast, pts, F, r=R):
     return pos, notes
 
 
-def key_ball(o, pos, F, r=R):
+def carried(ch, F):
+    return [B.grip_at(ch, min(F, max(1, f))) for f in range(F + 2)]
+
+
+def key_ball(o, pos, F, r=R, cast=()):
     """Positions per frame; the ball rolls the way it moves."""
-    prev, ax, ay = pos[1], 0.0, 0.0
+    prev, ax, ay, az = pos[1], 0.0, 0.0, 0.0
     for f in range(1, F + 1):
+        g = next((c for c in cast if B.grip_at(c, f) is not None and (B.grip_at(c, f) - pos[f]).length < 0.02), None)
+        if g:                                     # held: it turns with the hands and does not roll in them
+            az += L.wrap(g.rz_path[f] - g.rz_path[max(1, f - 1)])
+            prev = pos[f]
         ax, ay = ax + (pos[f].y - prev.y) / r * 0.8, ay + (pos[f].x - prev.x) / r * 0.8
-        o.location, o.rotation_euler = pos[f], (-ax, ay, 0)
+        o.location, o.rotation_euler = pos[f], (-ax, ay, az)
         o.keyframe_insert("location", frame=f)
         o.keyframe_insert("rotation_euler", frame=f)
         prev = pos[f]

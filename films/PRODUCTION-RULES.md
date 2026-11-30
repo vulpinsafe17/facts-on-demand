@@ -171,6 +171,13 @@ Claude checks every film against all ten. A shot that fails one is fixed before 
 - Nothing floats and nothing is inside anything else. Check: `blender -b -P blender/tests/parchment_test.py` must end with `PARCH ALL OK`.
 - Loose objects in other scenes follow the same rule: gravity and contact, never hand-placed in the air.
 
+## Holding a ball, and moving about (owner, 2026-11-30)
+- A ball is never in the air between two hands. Whoever catches, holds, carries or throws a ball GRIPS it: both mittens press against the leather (`grip()` in `blender/film1_3d/body.py`), or it lies on an open palm. Every held frame obeys physics: the hands close on it, give with it, and let go at the release.
+- Check: `blender -b -P blender/tests/grip_test.py` must end with `GRIP ALL OK` after any change to arms, acts or the ball.
+- Figures move about: they come walking or running into the scene, pace while they talk, run after the ball, celebrate on the move (`blender/film1_3d/moves.py`). No scene where everybody only stands on the spot, if there is room to move.
+- It is fine that somebody turns the back to the camera while going somewhere.
+- The owner found the other motions in the step 2 test film (12 scenes) fairly good.
+
 ## Living backgrounds (owner, 2026-11-30; APPROVED: nothing more needs changing in the backgrounds)
 - No simple or empty scenes: every room, street, field and arena has details and activity in the background. `blender/film1_3d/life.py` dresses every set (people, animals, fire, smoke, cloth, birds, grass, crowds), built from `lifekit.py`; everything fits the era.
 - A set without a dresser prints `WARN life`. New sets must get one.

@@ -14,6 +14,7 @@ import sets as SETS
 import life as LIFE
 import lifekit
 import ballplay as BP
+import moves as MV
 import body as BODY
 _PLAN = (sys.argv[sys.argv.index("--plan") + 1] if "--plan" in sys.argv else "test")
 if _PLAN == "full":
@@ -87,7 +88,7 @@ def build_props(seg, cast, F, info, full=None):
                 b = mk(name, a[0][0][1])
                 pos, notes = BP.plan(seg, cast, a[0], F)
                 if pos:
-                    BP.key_ball(b, pos, F)
+                    BP.key_ball(b, pos, F, cast=list(cast.values()))
                     p[2][:] = [(q / 30, tuple(pos[min(F, q + 1)])) for q in range(0, F, 6)]      # the real path, for clear_view
                 print("  check: ball", "; ".join(notes) or "no contact")
             elif mode == "still":
@@ -97,8 +98,11 @@ def build_props(seg, cast, F, info, full=None):
                 k.key(b, "rotation_euler", 1, (0, 0, 0)); k.key(b, "rotation_euler", F, (0.3, 0, 2.4))
                 k.key(b, "location", 1, a[0]); k.key(b, "location", F // 2, (a[0][0], a[0][1], a[0][2] + 0.08)); k.key(b, "location", F, a[0])
             elif mode in ("hand", "carry"):
-                b = mk(name, (0, 0, 0))
-                b.parent = _hand(cast[a[0]], a[1]); b.location = (0, -0.05, -0.33)
+                b, ch = mk(name, (0, 0, 0)), cast[a[0]]
+                if mode == "carry":                # gripped with both hands (owner: a ball never floats)
+                    BP.key_ball(b, BP.carried(ch, F), F, cast=[ch])
+                else:                              # lies in the open palm
+                    BP.key_ball(b, [BODY.hand_world(ch, 0 if a[1] == "hand0" else 1, q) + BODY.Vector((0, 0, BODY.BALL_R + BODY.MITT - 0.012)) for q in range(F + 2)], F, r=9.0)
             elif mode == "drop":
                 start, end, t = a[0], (a[1][0], a[1][1], res(a[1][2])), a[2]
                 b = mk(name, start, r=0.16)
@@ -238,7 +242,8 @@ def keep_faces(seg, cast, dur):
     for cid, ch in cast.items():
         m = A.L.motion(ch)
         busy = A.spans(seg.get("acts", []), cid)
-        t = 0.3
+        loco = [a[3] if a[1] == "walk" else a[2] + 0.5 for a in seg.get("acts", []) if a[0] == cid and a[1] in ("walk", "turn")]
+        t = max(loco, default=0.2) + 0.1
         while t < dur - 0.8:
             hit = next((b for b in busy if b[0] - 0.5 < t < b[1]), None)
             if hit:
@@ -350,6 +355,9 @@ def build_segment(seg, F, shot_start=0.0):
     seg = copy.deepcopy(seg)
     face_camera(seg)
     BP.add_catches(seg, F / 30.0)
+    MV.aim_throws(seg)
+    MV.lively(seg, F / 30.0, cam_at)
+    seg["acts"] = sorted(seg.get("acts", []), key=lambda a: a[2])          # the feet need the acts in time order
     info = SETS.SETS[seg["set"]](F) or {}
     LIFE.dress(seg["set"], F, A)             # living background (owner 2026-11-30: no empty scenes)
     cast = {}
@@ -367,6 +375,8 @@ def build_segment(seg, F, shot_start=0.0):
     for p in seg.get("props", []):
         if len(p) > 3 and isinstance(p[3], str) and p[3].startswith("hand") and p[2] in cast:
             BODY.state(cast[p[2]]); cast[p[2]].busy_hands.add(1 if p[3] == "hand1" else 0)
+            if p[0].endswith("ball_carry"):
+                A.carry(cast[p[2]], F)
     for act in seg.get("acts", []):
         cid, name, *args = act
         if cid not in cast:

@@ -109,7 +109,7 @@ SHOTS = {
                                    C("g1", "npc", (2.0, -0.9, 0), -2.2, npc=130, npc_era="greek")],
           acts=[("m", "walk", 0.0, 1.0, (0.9, 0)), ("t", "jump", 0.9, 0.3), ("g1", "walk", 0.4, 1.1, (1.7, -1.0)), ("m", "shrug", 1.6, 1.0)],
           props=[("leatherball_carry", "ball", "m", "hand1")],
-          cam=push((-1.5, -3.6, 1.4), (-0.5, -2.8, 1.3), (0.8, 0, 1.0), (1.0, 0, 1.0), lens=35)),
+          cam=push((-1.2, -5.2, 1.6), (-0.4, -4.6, 1.5), (0.9, 0, 1.0), (1.2, 0, 1.0), lens=35)),
     20: S(set="heian-garden", cast=[C("m", "main", (-1.2, 2.2, 0), 0.6, era="heian", exprs=[(1, "happy")]), C("t", "two", (1.2, 2.6, 0), -0.6, era="heian", exprs=[(1, "neutral")]),
                                     C("n1", "npc", (0, 4.4, 0), PI, npc=140, npc_era="heian")],
           acts=[("m", "kick", 0.6), ("t", "kick", 2.0, 0), ("n1", "kick", 3.4), ("m", "kick", 4.8)],
