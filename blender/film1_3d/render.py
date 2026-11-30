@@ -356,10 +356,10 @@ def build_segment(seg, F, shot_start=0.0):
     face_camera(seg)
     BP.add_catches(seg, F / 30.0)
     MV.aim_throws(seg)
-    MV.lively(seg, F / 30.0, cam_at)
-    seg["acts"] = sorted(seg.get("acts", []), key=lambda a: a[2])          # the feet need the acts in time order
     info = SETS.SETS[seg["set"]](F) or {}
     LIFE.dress(seg["set"], F, A)             # living background (owner 2026-11-30: no empty scenes)
+    MV.lively(seg, F / 30.0, cam_at, MV.floor_plan())
+    seg["acts"] = sorted(seg.get("acts", []), key=lambda a: a[2])          # the feet need the acts in time order
     cast = {}
     for i, c in enumerate(seg.get("cast", [])):
         if c["who"] == "npc":

@@ -34,7 +34,7 @@ def brisk(seg, loc, walk):
             if a[1] != "throw" or len(a) < 4 or not a[3]:
                 continue
             pts = pr[2]
-            i = max([j for j, q in enumerate(pts) if a[2] - 0.62 <= q[0] <= a[2] + 0.06], default=None)
+            i = max([j for j, q in enumerate(pts) if a[2] - 0.62 <= q[0] <= a[2] + 0.06 and (Vector(q[1]).xy - loc[a[0]].xy).length < 1.0], default=None)
             if i is None:
                 continue
             j = next((j for j in range(i + 1, len(pts)) if pts[j][1][2] < 2.0 and any(min((Vector(pts[j][1]).xy - w).length for w in [loc[c].xy] + walk.get(c, [])) < 0.85 for c in loc if c != a[0])), None)
@@ -101,7 +101,7 @@ def plan(seg, cast, pts, F, r=R):
             anchors.append((t, "kick", Vector((toe.x + math.sin(rz) * r * 0.85, toe.y - math.cos(rz) * r * 0.85, max(r, toe.z + 0.03)))))
             used.add(i)
         elif name == "throw":
-            mine = [i for i, (tt, _) in enumerate(pts) if t - 0.62 <= tt <= t + 0.06 and i not in used]
+            mine = [i for i, (tt, q_) in enumerate(pts) if t - 0.62 <= tt <= t + 0.06 and i not in used and (q_.xy - Vector(ch.root_path[min(f, F)]).xy).length < 1.3]
             if not mine:
                 continue
             for q in range(max(1, fr(t - 0.62)), f + 1):
@@ -109,7 +109,9 @@ def plan(seg, cast, pts, F, r=R):
                     anchors.append(((q - 1) / FPS, "hand", B.grip_at(ch, q)))
             used.update(mine)
         elif name == "catch":
-            mine = [i for i, (tt, _) in enumerate(pts) if t - 0.02 <= tt <= a[3] + 0.02 and i not in used]
+            mine = [i for i, (tt, q_) in enumerate(pts) if t - 0.02 <= tt <= a[3] + 0.02 and i not in used and (q_.xy - Vector(ch.root_path[min(f, F)]).xy).length < 1.6]
+            if not mine:
+                continue
             for q in range(f, min(F + 1, fr(a[3])) + 1):
                 if B.grip_at(ch, q) is not None:
                     anchors.append(((q - 1) / FPS, "hand", B.grip_at(ch, q)))

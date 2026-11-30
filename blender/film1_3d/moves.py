@@ -79,10 +79,28 @@ def aim_throws(seg):
     return new
 
 
-def lively(seg, dur, cam_at):
+def floor_plan():
+    """Footprints of everything that stands on the floor in the finished set (furniture, stalls, trees, extras)."""
+    import bpy
+    from mathutils import Vector
+    bpy.context.view_layer.update()
+    out = []
+    for o in bpy.context.scene.objects:
+        if o.type != "MESH" or o.hide_render or not o.data.vertices:
+            continue
+        b = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        x0, x1, y0, y1 = min(p.x for p in b), max(p.x for p in b), min(p.y for p in b), max(p.y for p in b)
+        if max(p.z for p in b) < 0.1 or min(p.z for p in b) > 1.3 or (x1 - x0 > 5 and y1 - y0 > 5):
+            continue
+        out.append((x0, x1, y0, y1))
+    return out
+
+
+def lively(seg, dur, cam_at, boxes=()):
     cast, acts = seg.get("cast", []), list(seg.get("acts", []))
-    if not cast or not any(q in seg["set"] for q in OUT) or "ballcourt" in seg["set"]:
+    if not cast or "ballcourt" in seg["set"] or seg.get("still"):
         return []
+    inside = not any(q in seg["set"] for q in OUT)
     cam = dict(seg["cam"], dur=dur)
     cam0, cam1 = cam_at(cam, 0.0), cam_at(cam, 1.0)
     if cam["kind"] == "push":
@@ -120,12 +138,16 @@ def lively(seg, dur, cam_at):
     def clear(cid, p, q):
         if any(_hit(p, q, c, 1.9) for c in (cam0, cam1)):
             return False
+        for i in range(9):                                    # free floor all the way (a step away from where he stands is always allowed)
+            x, y = p[0] + (q[0] - p[0]) * i / 8, p[1] + (q[1] - p[1]) * i / 8
+            if math.hypot(x - marks[cid][0], y - marks[cid][1]) > 0.25 and any(a - 0.36 < x < b + 0.36 and c - 0.36 < y < d + 0.36 for a, b, c, d in boxes):
+                return False
         if any(math.hypot(q[0] - o[0], q[1] - o[1]) < 1.15 and q != marks[cid] for k, o in marks.items() if k != cid):
             return False
         for o in (list(marks.items()) if q != marks[cid] else []):      # never hidden behind (or hiding) somebody else
             if o[0] != cid:
                 u, w = _yaw(cam1, q), _yaw(cam1, o[1])
-                if abs(_wrap(u - w)) * math.hypot(q[0] - cam1[0], q[1] - cam1[1]) < 0.7:
+                if abs(_wrap(u - w)) * math.hypot(q[0] - cam1[0], q[1] - cam1[1]) < 0.95:
                     return False
         return not any(_hit(p, q, o, 0.85) for k, o in marks.items() if k != cid) and not any(_hit(p, q, o, 0.8) for o in things) \
             and not any(_hit(p, q, o, 0.8) for k, o in taken if k != cid)
@@ -139,7 +161,7 @@ def lively(seg, dur, cam_at):
         ballman = any(a[0] == cid and a[1] in ("kick", "throw", "catch", "hip", "header") for a in acts)
         side = 1 if (at[0] - mid[0]) * rx + (at[1] - mid[1]) * ry >= 0 else -1
         # ------------------------------ comes in
-        if dur > 3.2 and first > 1.4:
+        if dur > 3.2 and first > 1.4 and not inside:
             run = ballman or len(mains) > 2 or k % 2 == 1
             t1 = min(first - 0.72, 1.5)
             D = min(2.6 if run else 1.3, (2.3 if run else 1.0) * (t1 - 0.05))
@@ -163,7 +185,7 @@ def lively(seg, dur, cam_at):
             tgt = cam0 if cheers else next((q[1] for q in ball if q[0] > last + 0.3), None)
             d = math.hypot(tgt[0] - at[0], tgt[1] - at[1]) if tgt is not None else 0
             if t1 - t0 > 0.65 and d > 1.6:
-                D = min(2.2 * (t1 - t0), 2.2, d - 1.0) if not cheers else min(2.0 * (t1 - t0), 1.2, d - 3.6)
+                D = min(2.2 * (t1 - t0), 2.2, d - 1.0) if not cheers else min(2.0 * (t1 - t0), 1.2, d - 4.4)
                 for tw in (0.0, 0.5, -0.5):
                     a_ = math.atan2(tgt[1] - at[1], tgt[0] - at[0]) + tw
                     q = (at[0] + math.cos(a_) * D, at[1] + math.sin(a_) * D)
@@ -187,7 +209,8 @@ def lively(seg, dur, cam_at):
                 continue
             goal = at if out else None
             for s, fw in ((-side, 0.0), (side, 0.0), (side, 0.35), (-side, -0.35), (0, -0.6)):
-                q = (pos[0] + rx * s * 0.75 + vx * fw, pos[1] + ry * s * 0.75 + vy * fw)
+                st = 0.55 if inside else 0.75
+                q = (pos[0] + rx * s * st + vx * fw * st, pos[1] + ry * s * st + vy * fw * st)
                 if goal is None and clear(cid, pos, q) and seen(q, t + T):
                     goal = q
             if goal is None:

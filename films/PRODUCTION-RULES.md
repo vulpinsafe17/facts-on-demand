@@ -7,6 +7,11 @@ Add to this file whenever something is changed or approved. Never undo a rule si
 - Every person, place, object, event and action the narrator mentions is SHOWN in the picture while it is being said.
 - How Claude applies it (Claude's proposal): the scene plan goes through the script sentence by sentence and lists what is said -> what is shown -> start time. A sentence without a picture stops the render. Numbers, laws and ideas are shown as an action or an animated graphic. A text card may add to the picture but never replace it. A sentence that cannot be shown is rewritten before the voice is paid for; a finished voice is kept and the picture is changed instead.
 
+### Plan for film 1 (owner approved 2026-11-30)
+- The sentences that are NOT SHOWN / PARTLY shown get new scenes in four rounds, in this order: **A** China and the museum, **B** Middle Ages and Shakespeare, **C** England and the rules, **D** out into the world and the ending. The owner sees and approves each round before the next one starts.
+- Text cards become real scenes (text only as an overlay). The **owl clips go out; the owl stays only at the end**, when the film asks viewers to comment.
+- The voice is kept (no new voice credits). After the rounds: full 1080p render, film review, music and sound.
+
 ## The 10 quality rules (OWNER APPROVED 2026-11-30)
 Claude checks every film against all ten. A shot that fails one is fixed before the film is sent. The detailed rules below still apply.
 

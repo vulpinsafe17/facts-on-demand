@@ -240,8 +240,12 @@ def write(ch, t0, t1):
         key(a, "rotation_euler", f(t), (-1.0 + (0.08 if i % 2 else 0), -0.1 - (0.06 if i % 3 else 0), 0))
         t += 0.2
         i += 1
-    key(ch.torso, "rotation_euler", f(t0), (0.25, 0, 0))
-    key(ch.head, "rotation_euler", f(t0), (0.3, 0, 0))
+    for tt, x in ((t0 - 0.3, 0), (t0, 1), (t1, 1), (t1 + 0.5, 0)):        # looks down at the paper, the face stays visible under the hat
+        key(ch.torso, "rotation_euler", f(tt), (0.12 * x, 0, 0))
+        key(ch.head, "rotation_euler", f(tt), (0.08 * x, 0, 0))
+        if tt > t1:
+            key(a, "rotation_euler", f(tt), _rest_arm(ch, 1))
+            key(e, "rotation_euler", f(tt), (0, 0, 0))
 
 
 def angry(ch, t0, t1):
