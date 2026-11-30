@@ -42,3 +42,7 @@ media/library/kits/
 
 # Mixamo animations: downloaded by the owner, may not be redistributed
 media/library/mixamo/
+
+# paid narration and the local backup: only on the PC, never in the public repo
+films/*/voice/
+/säkerhets kopia/

@@ -13,7 +13,12 @@ import random
 import bpy
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "media", "library", "kits"))
+if not os.path.isdir(ROOT):       # a git worktree (<repo>/.claude/worktrees/<name>) uses the main folder's kits (they are not in git)
+    _main = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "media", "library", "kits"))
+    if os.path.isdir(_main):
+        ROOT = _main
 MV = os.path.join(ROOT, "medieval-village", "glTF")
+FP = os.path.join(ROOT, "fantasy-props", "Exports", "glTF")       # Quaternius Fantasy Props MegaKit (CC0)
 SCALE = 0.72
 MOD = 2.0            # wall module width (kit units)
 STOREY = 3.12        # wall height (kit units)
@@ -24,6 +29,27 @@ _lib = {}
 
 def available():
     return os.path.isfile(os.path.join(MV, "Wall_Plaster_Straight.gltf"))
+
+
+def _props_gltf(name):
+    """The props kit keeps its textures in another folder than its .gltf files: import a temporary copy with full paths."""
+    import json
+    import tempfile
+    d = json.load(open(os.path.join(FP, name + ".gltf"), encoding="utf-8"))
+    tex = os.path.join(os.path.dirname(os.path.dirname(FP)), "Textures")
+    for im in d.get("images", []):
+        if "uri" in im:
+            im["uri"] = os.path.join(tex, os.path.basename(im["uri"])).replace("\\", "/")
+    for b in d.get("buffers", []):
+        if "uri" in b and not b["uri"].startswith("data:"):
+            b["uri"] = os.path.join(FP, b["uri"]).replace("\\", "/")
+    out = os.path.join(tempfile.mkdtemp(prefix="fodkit"), name + ".gltf")
+    json.dump(d, open(out, "w", encoding="utf-8"))
+    return out
+
+
+def props_available():
+    return os.path.isfile(os.path.join(FP, "Barrel.gltf"))
 
 
 def _libcol():
@@ -46,7 +72,10 @@ def load(name, kit=MV):
             pass
         _lib.clear()
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(kit, name + ".gltf"))
+    path = os.path.join(kit, name + ".gltf")
+    if not os.path.isfile(path):
+        path = _props_gltf(name)
+    bpy.ops.import_scene.gltf(filepath=path)
     new = [o for o in bpy.data.objects if o not in before]
     meshes = [o for o in new if o.type == "MESH"]
     for o in meshes:                                   # bake parent transforms into the mesh
@@ -62,8 +91,11 @@ def load(name, kit=MV):
     ob = bpy.context.view_layer.objects.active
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     for o in new:
-        if o != ob and o.name in bpy.data.objects:
-            bpy.data.objects.remove(o)
+        try:
+            if o != ob and o.name in bpy.data.objects:
+                bpy.data.objects.remove(o)
+        except ReferenceError:          # already gone (joined into ob)
+            pass
     for c in list(ob.users_collection):
         c.objects.unlink(ob)
     _libcol().objects.link(ob)

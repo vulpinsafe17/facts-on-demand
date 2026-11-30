@@ -258,50 +258,62 @@ def _done(o, m=None, parent=None, smooth=True):
     return o
 
 
+def _prim(name, loc, rot, build):
+    """A primitive made directly as mesh data. bpy.ops updates the whole scene for every object, which gets very slow in big sets."""
+    import bmesh
+    bm = bmesh.new()
+    build(bmesh.ops, bm)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    o.location, o.rotation_euler = loc, rot
+    bpy.context.view_layer.objects.active = o
+    return o
+
+
 def box(name, size, loc, m, parent=None, rot=(0, 0, 0), bevel=0.0):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
-    o = bpy.context.object
-    o.name = name
-    o.scale = size
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)  # textures keep real-world size
+    o = _prim(name, loc, rot, lambda ops, bm: (ops.create_cube(bm, size=1), ops.scale(bm, vec=size, verts=bm.verts)))   # textures keep real-world size
     if bevel:
         b = o.modifiers.new("bevel", "BEVEL"); b.width = bevel; b.segments = 2
     return _done(o, m, parent, smooth=False)
 
 
 def ball(name, r, loc, m, parent=None, scale=(1, 1, 1), seg=24, rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=seg, ring_count=seg // 2, rotation=rot)
-    o = bpy.context.object
-    o.name, o.scale = name, scale
+    o = _prim(name, loc, rot, lambda ops, bm: ops.create_uvsphere(bm, u_segments=seg, v_segments=max(3, seg // 2), radius=r))
+    o.scale = scale
     return _done(o, m, parent)
 
 
 def ico(name, r, loc, m, parent=None, scale=(1, 1, 1), sub=1):
     """Faceted low-poly blob (trees, bushes, hills)."""
-    bpy.ops.mesh.primitive_ico_sphere_add(radius=r, location=loc, subdivisions=sub)
-    o = bpy.context.object
-    o.name, o.scale = name, scale
+    o = _prim(name, loc, (0, 0, 0), lambda ops, bm: ops.create_icosphere(bm, subdivisions=sub, radius=r))
+    o.scale = scale
     return _done(o, m, parent, smooth=False)
 
 
 def cyl(name, r, depth, loc, m, parent=None, rot=(0, 0, 0), verts=16):
-    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, location=loc, rotation=rot, vertices=verts)
-    o = bpy.context.object
-    o.name = name
+    o = _prim(name, loc, rot, lambda ops, bm: ops.create_cone(bm, cap_ends=True, segments=verts, radius1=r, radius2=r, depth=depth))
     return _done(o, m, parent, smooth=verts > 8)
 
 
 def cone(name, r, depth, loc, m, parent=None, verts=12, r2=0.0, rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_cone_add(radius1=r, radius2=r2, depth=depth, location=loc, vertices=verts, rotation=rot)
-    o = bpy.context.object
-    o.name = name
+    o = _prim(name, loc, rot, lambda ops, bm: ops.create_cone(bm, cap_ends=True, segments=verts, radius1=r, radius2=r2, depth=depth))
     return _done(o, m, parent, smooth=verts > 12)
 
 
 def torus(name, R, r, loc, m, parent=None, rot=(0, 0, 0), scale=(1, 1, 1)):
-    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, location=loc, rotation=rot)
-    o = bpy.context.object
-    o.name, o.scale = name, scale
+    nu, nv = 48, 12
+    V = [((R + r * math.cos(j * math.tau / nv)) * math.cos(i * math.tau / nu), (R + r * math.cos(j * math.tau / nv)) * math.sin(i * math.tau / nu), r * math.sin(j * math.tau / nv))
+         for i in range(nu) for j in range(nv)]
+    Fc = [(i * nv + j, ((i + 1) % nu) * nv + j, ((i + 1) % nu) * nv + (j + 1) % nv, i * nv + (j + 1) % nv) for i in range(nu) for j in range(nv)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(V, [], Fc)
+    me.update()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    o.location, o.rotation_euler, o.scale = loc, rot, scale
     return _done(o, m, parent)
 
 

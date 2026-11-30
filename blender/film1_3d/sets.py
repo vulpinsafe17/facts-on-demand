@@ -290,21 +290,31 @@ def s_throne_hall(F):
     return dict(focus=(0, 6.6, 1.6))
 
 
-def s_decree_table(F):
+def s_decree_table(F, version=1, seed=None):
+    """The decrees are dropped one by one and land with real physics (parchment.py): some stay, some slide off.
+    version 1 = the hook ("It didn't work. Neither did the next thirty bans."), 2 = "more than thirty laws" + the ball wins."""
+    import parchment as P
     light("interior")
-    room(8, 4, 4, wall="#6a4a30", back_windows=1, window_col="#ffe2a8", window_emit=2.5)
-    top = table("dt", (0, 1.0, 0), 2.6, 1.3, 0.8)
-    rnd = random.Random(2)
-    for i in range(26):  # a tall pile of torn decrees with red seals
-        lvl = i // 5
-        scroll(f"dec{i}", (rnd.uniform(-0.5, 0.5), 1.0 + rnd.uniform(-0.3, 0.3), top + 0.05 + lvl * 0.09), length=rnd.uniform(0.45, 0.6), r=0.045,
-               rot=(0, math.pi / 2, rnd.uniform(-0.6, 0.6)))
-    for i in range(6):
-        box(f"sheet{i}", (0.4, 0.3, 0.005), (rnd.uniform(-1.1, 1.1), 1.0 + rnd.uniform(-0.5, 0.5), top + 0.005), mat("paper", "#f1e4c4", 0.8, noise=0.1, nscale=12),
-            rot=(0, 0, rnd.uniform(-1, 1)))
-    candle("dtc", (0.95, 1.2, top), e=40)
-    area((0, -3, 3), (math.radians(65), 0, 0), 700, 5, (1, 0.88, 0.7))
-    return dict(focus=(0, 1.0, top + 0.25), top=top)
+    room(8, 4, 4, wall="#6a4a30", back_windows=1, window_col="#ffe2a8", window_emit=2.0)
+    top = table("dt", (0, 1.0, 0), 2.3, 1.2, 0.8)
+    iron = mat("iron", "#2a2522", 0.5)
+    cyl("stickfoot", 0.16, 0.04, (1.75, 1.9, 0.02), iron)
+    cyl("stick", 0.025, 1.25, (1.75, 1.9, 0.65), iron)
+    cyl("stickplate", 0.09, 0.02, (1.75, 1.9, 1.28), iron)
+    candle("dtc", (1.75, 1.9, 1.29), e=30)
+    area((-1.2, -2.6, 3.2), (math.radians(50), 0, math.radians(-18)), 300, 2.5, (1, 0.9, 0.75))
+    area((1.8, 2.6, 3.0), (math.radians(-45), 0, 0), 60, 2.0, (1, 0.75, 0.5))
+    parts = [bpy.data.objects["dttop"]] + [o for o in bpy.data.objects if o.name.startswith("dtleg")]
+    floor = [bpy.data.objects[n] for n in ("floor", "backwall") if n in bpy.data.objects]
+    if version == 1:            # one ban alone, the ball bounces on it, then the next thirty
+        times = [0.5] + [1.9 + i * 0.05 for i in range(30)]
+        b = leather_ball("ball", (0.25, 0.95, top + 1.25), r=0.12)
+        rec = P.drop(F, top, parts, floor, times, (b, 0.12), 0.45, first_x=-0.45, seed=seed or 11)
+    else:                       # thirty-one laws while the line is read, then football lands on the pile
+        times = [0.55 + i * 0.18 for i in range(31)]
+        b = leather_ball("ball", (0.0, 1.0, top + 0.2 + P.height(7.55)), r=0.12)
+        rec = P.drop(F, top, parts, floor, times, (b, 0.12), None, ball_bounce=0.3, ball_ang=0.75, seed=seed or 6)
+    return dict(focus=(0, 1.0, top + 0.25), top=top, rec=rec)
 
 
 def s_stadium(F, kind="modern"):
@@ -772,7 +782,7 @@ def s_cambridge_room(F):
         candle(f"cc{x}", (x, 1.6, top), e=55)
     box("fireplace", (2.4, 0.6, 2), (-2.6, 4.2, 1), mat("brick2", "#8a3a2a", noise=0.15, nscale=2))
     box("fire", (1.2, 0.2, 0.6), (-2.6, 3.95, 0.4), mat("fire", "#ff7a2a", 0.5, emit=8))
-    point((-2.6, 3.4, 0.8), 80, (1, 0.55, 0.25), 0.4)
+    point((-2.6, 2.9, 1.1), 14, (1, 0.6, 0.32), 0.4)
     area((0, -3, 3.2), (math.radians(65), 0, 0), 250, 6, (1, 0.8, 0.6))
     return dict(focus=(0, 1.3, top + 0.3), top=top)
 
@@ -879,7 +889,7 @@ def s_tavern(F):
         candle(f"tc{x}", (x, 1.9, top), e=50)
     box("hearth", (2.4, 0.6, 2), (3.0, 5.6, 1), mat("brick2", "#8a3a2a", noise=0.15, nscale=2))
     box("tfire", (1.2, 0.2, 0.6), (3.0, 5.35, 0.4), mat("fire", "#ff7a2a", 0.5, emit=8))
-    point((3.0, 4.8, 0.9), 90, (1, 0.55, 0.25), 0.4)
+    point((3.0, 4.2, 1.2), 16, (1, 0.6, 0.32), 0.4)
     box("tdoor", (1.2, 0.2, 2.3), (-3.6, 5.85, 1.15), k.mat_pattern("door", "#6a4426", "#3a2414", "planks", scale=12, bump=0.2))
     for i in range(6):
         cyl(f"keg{i}", 0.35, 0.8, (-4.3, 1 + i * 0.85, 0.4), mat("barrel", "#7a5230", noise=0.15, nscale=8), rot=(0, math.pi / 2, 0), verts=14)
@@ -912,7 +922,7 @@ def s_ballcourt(F):
 
 
 SETS = {
-    "med-throne-hall": s_throne_hall, "decree-table": s_decree_table,
+    "med-throne-hall": s_throne_hall, "decree-table": s_decree_table, "decree-table-2": lambda F: s_decree_table(F, 2),
     "modern-stadium": lambda F: s_stadium(F, "modern"), "montevideo-1930": lambda F: s_stadium(F, "1930"),
     "scholar-study": s_study, "han-city-dusk": s_han_city, "han-palace-court": s_han_court,
     "han-training-field": s_han_field, "song-street": s_song_street, "greek-field": s_greek_field,

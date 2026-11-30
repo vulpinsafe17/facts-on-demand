@@ -11,6 +11,8 @@ import fod3d as k
 import cast3d as c3
 import acting as A
 import sets as SETS
+import life as LIFE
+import lifekit
 _PLAN = (sys.argv[sys.argv.index("--plan") + 1] if "--plan" in sys.argv else "test")
 if _PLAN == "full":
     import plan_full as plan
@@ -157,20 +159,7 @@ def build_props(seg, cast, F, info):
             else:
                 k.cyl(name + "bar", 0.06, 7.32, (x, y, 2.44), white, rot=(0, math.pi / 2, 0), verts=10)
             if a[1] == "net":
-                net = bpy.data.materials.new("netm"); net.use_nodes = True
-                nt = net.node_tree; bsdf = nt.nodes["Principled BSDF"]
-                br = nt.nodes.new("ShaderNodeTexBrick"); br.inputs["Scale"].default_value = 18
-                br.inputs["Mortar Size"].default_value = 0.08
-                nt.links.new(br.outputs["Fac"], bsdf.inputs["Alpha"])
-                bsdf.inputs["Base Color"].default_value = (0.95, 0.95, 0.95, 1)
-                try:
-                    net.blend_method = "HASHED"
-                except Exception:
-                    pass
-                for o in (k.box(name + "nb", (7.32, 0.02, 2.44), (x, y + 1.5, 1.22), net), k.box(name + "nt", (7.32, 1.5, 0.02), (x, y + 0.75, 2.44), net)):
-                    pass
-                for sx in (-1, 1):
-                    k.box(name + f"ns{sx}", (0.02, 1.5, 2.44), (x + sx * 3.66, y + 0.75, 1.22), net)
+                lifekit.net(x, y, 7.32, 2.44, 1.5, "x", 1)           # real strings, not a white wall
         # "breath", "door_open": decorative, skipped
 
 
@@ -301,6 +290,7 @@ def build_segment(seg, F, shot_start=0.0):
     seg = copy.deepcopy(seg)
     face_camera(seg)
     info = SETS.SETS[seg["set"]](F) or {}
+    LIFE.dress(seg["set"], F, A)             # living background (owner 2026-11-30: no empty scenes)
     cast = {}
     for i, c in enumerate(seg.get("cast", [])):
         if c["who"] == "npc":
@@ -325,11 +315,43 @@ def build_segment(seg, F, shot_start=0.0):
             A.ACTS[name](cast[cid], *args)
         except Exception as e:
             print("act failed", act, e)
+    for ch in cast.values():
+        A.L.solve(ch, F)                     # feet, knees and hips (planted feet never slide)
     ball_contacts(seg, cast)
     build_props(seg, cast, F, info)
     build_camera(seg["cam"], F)
+    fit_kicks(seg, cast)
     frame_check(seg, cast)
+    lifekit.clear_view(seg, cast, F)
     return sc
+
+
+def fit_kicks(seg, cast):
+    """Every kick must be in the picture: widen the lens, then tilt down, until the kicking foot is inside the frame."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    cam, tg = sc.camera, bpy.data.objects["cam-target"]
+    kicks = [(bpy.data.objects.get(f"{cast[a[0]].n}-toe{-1 if (a[3] if len(a) > 3 else 1) == 0 else 1}"), A.f(a[2]))
+             for a in seg.get("acts", []) if a[1] == "kick" and a[0] in cast]
+
+    def bad():
+        for toe, f in kicks:
+            sc.frame_set(f)
+            v = world_to_camera_view(sc, cam, toe.matrix_world.translation)
+            if not (0.04 < v.x < 0.96 and 0.05 < v.y < 0.97 and v.z > 0):
+                return True
+        return False
+    start = cam.data.lens
+    tilt = 0.0
+    while kicks and bad() and (cam.data.lens > 20 or tilt < 0.8):
+        if cam.data.lens > 20:
+            cam.data.lens = max(20, cam.data.lens * 0.93)
+        if tilt < 0.8:
+            tilt += 0.05
+            tg.delta_location.z = -tilt
+    if cam.data.lens != start or tilt:
+        print(f"  check: camera fitted to the kick (lens {start:.0f} -> {cam.data.lens:.0f}, tilt {tilt:.2f})")
+    sc.frame_set(1)
 
 
 def frame_check(seg, cast):

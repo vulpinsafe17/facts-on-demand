@@ -3,6 +3,7 @@ Every action = anticipation -> action -> settle (PRODUCTION-RULES motion princip
 import math
 import bpy
 from fod3d import key
+import legs as L
 
 FPS = 30
 
@@ -81,12 +82,9 @@ def cheer(ch, t0, t1, jump=True):
         key(a, "rotation_euler", f(t1), (0, -side * 2.6, 0))
         key(a, "rotation_euler", f(t1 + 0.4), _rest_arm(ch, i))
     if jump:
-        t = t0
-        while t < t1:
-            key(ch.hips, "location", f(t), (0, 0, 0.5))
-            key(ch.hips, "location", f(t + 0.2), (0, 0, 0.72))
-            key(ch.hips, "location", f(t + 0.4), (0, 0, 0.5))
-            t += 0.5
+        fr = f(t0 + 0.25)
+        while fr + 10 <= f(t1):                  # small real hops: crouch, air, landing
+            fr = L.motion(ch).hop(fr, 0.13, crouch=0.06, pre=5) + 7
 
 
 def shrug(ch, t, hold=1.0):
@@ -101,56 +99,35 @@ def shrug(ch, t, hold=1.0):
         key(e, "rotation_euler", f(t + 0.7 + hold), (0, 0, 0))
     key(ch.head, "rotation_euler", f(t + 0.3), (0, 0.25, 0))
     key(ch.head, "rotation_euler", f(t + 0.7 + hold), (0, 0, 0))
-    key(ch.hips, "location", f(t + 0.3), (0, 0, 0.53))
-    key(ch.hips, "location", f(t + 0.7 + hold), (0, 0, 0.5))
+    L.motion(ch).dip([(f(t), 0), (f(t + 0.15), -0.02), (f(t + 0.35), -0.004), (f(t + 0.3 + hold), -0.004), (f(t + 0.7 + hold), 0)])
 
 
 def walk(ch, t0, t1, to, run=False):
-    """Move the root to `to`, facing the direction of travel, legs/arms swinging."""
-    start = tuple(ch.root.location)
-    dx, dy = to[0] - start[0], to[1] - start[1]
-    rz = math.atan2(dx, -dy)
-    key(ch.root, "location", f(t0), start)
-    key(ch.root, "rotation_euler", f(t0), tuple(ch.root.rotation_euler))
-    key(ch.root, "rotation_euler", f(t0 + 0.15), (0, 0, rz))
-    key(ch.root, "location", f(t1), (to[0], to[1], 0))
-    step = 0.28 if run else 0.4
-    amp = 0.8 if run else 0.5
-    t = t0
-    n = 0
-    while t <= t1:
-        s = math.sin(n * math.pi / 2)
-        key(ch.legs[0], "rotation_euler", f(t), (s * amp, 0, 0))
-        key(ch.legs[1], "rotation_euler", f(t), (-s * amp, 0, 0))
-        key(ch.knees[0], "rotation_euler", f(t), (-max(0, -s) * amp * 0.9, 0, 0))
-        key(ch.knees[1], "rotation_euler", f(t), (-max(0, s) * amp * 0.9, 0, 0))
-        ar = getattr(ch, "arm_rest", 0.22)
-        key(ch.arms[0], "rotation_euler", f(t), (-s * amp * 1.1, ar, 0))
-        key(ch.arms[1], "rotation_euler", f(t), (s * amp * 1.1, -ar, 0))
-        key(ch.hips, "location", f(t), (0, 0, 0.5 + (0.035 if n % 2 else 0) + (0.04 if run else 0)))
-        t += step / 2
-        n += 1
-    for i, p in enumerate(ch.legs + ch.knees):
-        key(p, "rotation_euler", f(t1 + 0.15), (0, 0, 0))
+    """Walk or run to `to`: planted feet never slide, knees bend forward, arms swing against the legs (legs.py)."""
+    ar = getattr(ch, "arm_rest", 0.22)
+    amp = 0.75 if run else 0.5
     for i in range(2):
-        key(ch.arms[i], "rotation_euler", f(t1 + 0.2), _rest_arm(ch, i))
-    key(ch.hips, "location", f(t1 + 0.15), (0, 0, 0.5))
+        key(ch.arms[i], "rotation_euler", f(t0), _rest_arm(ch, i))
+        key(ch.elbows[i], "rotation_euler", f(t0), (0, 0, 0))
+    for fr, i in L.motion(ch).walk(f(t0), f(t1), to, run):
+        for j, side in enumerate((-1, 1)):
+            key(ch.arms[j], "rotation_euler", fr, ((1 if j == i else -1) * amp, -side * ar, 0))
+            key(ch.elbows[j], "rotation_euler", fr, (-0.9 if run else -0.25, 0, 0))
+    for i in range(2):
+        key(ch.arms[i], "rotation_euler", f(t1 + 0.25), _rest_arm(ch, i))
+        key(ch.elbows[i], "rotation_euler", f(t1 + 0.25), (0, 0, 0))
 
 
 def turn(ch, t, rz, dur=0.35):
-    key(ch.root, "rotation_euler", f(t), tuple(ch.root.rotation_euler))
-    key(ch.root, "rotation_euler", f(t + dur), (0, 0, rz))
+    """Turn on the spot with real steps."""
+    L.motion(ch).turn(f(t), f(t + dur), rz)
 
 
 def kick(ch, t, leg=1):
-    lg, kn = ch.legs[leg], ch.knees[leg]
-    key(lg, "rotation_euler", f(t - 0.35), (0, 0, 0))
-    key(lg, "rotation_euler", f(t - 0.12), (0.7, 0, 0))     # wind up
-    key(kn, "rotation_euler", f(t - 0.12), (-1.0, 0, 0))
-    key(lg, "rotation_euler", f(t), (-1.0, 0, 0))           # strike
-    key(kn, "rotation_euler", f(t), (0, 0, 0))
-    key(lg, "rotation_euler", f(t + 0.3), (-0.6, 0, 0))     # follow-through
-    key(lg, "rotation_euler", f(t + 0.6), (0, 0, 0))
+    m = L.motion(ch)                  # (frame, forward, height, pitch) of the kicking foot
+    m.swing(leg, [(f(t - 0.4), 0, 0, 0), (f(t - 0.15), -0.22, 0.12, 0.8), (f(t) - 2, -0.02, 0.04, 0.3), (f(t), 0.24, 0.09, -0.35),
+                  (f(t + 0.13), 0.29, 0.15, -0.6), (f(t + 0.35), 0.1, 0.08, -0.1), (f(t + 0.6), 0, 0, 0)])
+    m.dip([(f(t - 0.35), 0), (f(t - 0.12), -0.03), (f(t), -0.01), (f(t + 0.6), 0)])
     key(ch.torso, "rotation_euler", f(t - 0.12), (-0.12, 0, 0))
     key(ch.torso, "rotation_euler", f(t), (0.15, 0, 0))
     key(ch.torso, "rotation_euler", f(t + 0.6), (0, 0, 0))
@@ -166,15 +143,8 @@ def bow(ch, t, hold=0.8):
 
 
 def jump(ch, t, h=0.5):
-    z0 = ch.root.location.z
-    loc = tuple(ch.root.location)
-    key(ch.hips, "location", f(t - 0.15), (0, 0, 0.5))
-    key(ch.hips, "location", f(t - 0.05), (0, 0, 0.42))       # crouch
-    key(ch.root, "location", f(t - 0.05), loc)
-    key(ch.root, "location", f(t + 0.3), (loc[0], loc[1], z0 + h))
-    key(ch.root, "location", f(t + 0.6), loc)
-    key(ch.hips, "location", f(t + 0.65), (0, 0, 0.44))
-    key(ch.hips, "location", f(t + 0.8), (0, 0, 0.5))
+    """Crouch, take off at t, gravity, soft landing."""
+    L.motion(ch).hop(f(t), h, crouch=0.1, pre=9)
 
 
 def write(ch, t0, t1):
@@ -202,8 +172,8 @@ def angry(ch, t0, t1):
     t = t0
     n = 0
     while t < t1:
-        key(ch.legs[n % 2], "rotation_euler", f(t), (-0.5, 0, 0))
-        key(ch.legs[n % 2], "rotation_euler", f(t + 0.15), (0, 0, 0))
+        m = L.motion(ch)
+        m.step(n % 2, f(t), f(t + 0.22), m.foot_at(n % 2, f(t)), height=0.1)      # stomp
         t += 0.4
         n += 1
 

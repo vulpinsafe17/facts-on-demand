@@ -3,6 +3,29 @@
 Every rule here is a decision the channel owner made or a mistake we must not repeat.
 Add to this file whenever something is changed or approved. Never undo a rule silently.
 
+## OWNER RULE (2026-11-30): what the script says must be shown in the film
+- Every person, place, object, event and action the narrator mentions is SHOWN in the picture while it is being said.
+- How Claude applies it (Claude's proposal): the scene plan goes through the script sentence by sentence and lists what is said -> what is shown -> start time. A sentence without a picture stops the render. Numbers, laws and ideas are shown as an action or an animated graphic. A text card may add to the picture but never replace it. A sentence that cannot be shown is rewritten before the voice is paid for; a finished voice is kept and the picture is changed instead.
+
+## The 10 quality rules (OWNER APPROVED 2026-11-30)
+Claude checks every film against all ten. A shot that fails one is fixed before the film is sent. The detailed rules below still apply.
+
+1. **Every scene matches its sentence and era.** Before rendering, the scene plan lists place, year, clothes, headwear, facial hair and setting for every scene, including montages and endings. If the narration says "medieval", nobody on screen wears Victorian clothes.
+2. **Faces are always visible.** Check the first, middle and last frame of every shot. Nothing (hood, hair, hat, hand, prop, another figure) covers a face. A back view is allowed only when the story needs it and the scene plan says so.
+3. **Contact is real.** Every kick, catch, throw and held prop touches the hand or foot (within 0.15 m). Look at the frame before, at and after contact; the contact is inside the picture.
+4. **Nothing cuts through anything.** Feet stand on the ground; arms, hats, hair, scarves, balls and furniture never pass through each other.
+5. **Every place looks built.** Foreground, middle and background all have content, up to the horizon. CC0 kits are used where they fit the era; no bare primitive boxes as buildings and no large empty ground as the main view.
+6. **Approved looks only.** The three main characters match their approved sheets plus the era's facial hair. Older clips are re-rendered, never reused.
+7. **Every shot is alive.** Three motion layers (character, reaction, background), no frozen figures, something new every 4-6 s, no shot longer than 8 s without movement.
+8. **Picture, voice and text belong together.** What the narrator names appears within 0.5 s of the word. Captions never cover faces or headwear. Text cards stay at most 4 s, never two in a row, and never replace a picture (see the owner rule above).
+9. **Facts first.** Every claim has two reliable sources in the film's `research.md` before any voice is paid for. Legends and disputed claims are called that in the script.
+10. **Nothing is "done" unseen.** Order: stills -> one approved reference scene -> full low-resolution film -> final render. Claude goes through every shot of the whole film, with sound and transcript, and sends a list of what passed and what failed. Checking a few frames is never reported as checking the film.
+
+### Owner-approved quality rules (2026-11-30; numbers kept from the proposal list)
+- Rule 15: **The feeling fits the line.** (OWNER APPROVED 2026-11-30) Expression, pose and music match what is said (joke, loss, danger, calm). A joke gets a visible reaction and a short pause.
+- Rule 19: **Every problem is fixed for good.** (OWNER APPROVED 2026-11-30) When the owner reports a fault, fix it, look for the same fault in every other shot, and add a check so it cannot come back.
+- Rule 20: **Protect paid work.** (OWNER APPROVED 2026-11-30) State the cost before spending. Paid voice and finished films are copied to `säkerhets kopia/` in the project folder on the PC (owner decision 2026-11-30), and paid images are backed up too. The folder is never committed to the public repo, and finished files are never overwritten: save a new version.
+
 ## Language and voice
 - Films are in **English**. Narrator: ElevenLabs **Eddie Starling** (`VsQmyFHffusQDewmHB5v`).
 - Generate voice with `tools/gen_voice.py --blocks` (one take per chapter). The built-in QA must pass:
@@ -136,3 +159,20 @@ Add to this file whenever something is changed or approved. Never undo a rule si
   never strand hair (strands read as grey stone slabs); egg-shaped coat with the belly as the widest part; his arms rest further out
   (`Character.arm_rest` = 0.42 for the round build) so they never cut into the belly. Every animation reads `arm_rest`, never a fixed angle.
 - 2026-11-28: All three 3D main characters now have approved turnaround sheets (main v4, character 2 v3, king v5). They may be used in scenes.
+
+## Legs and feet in 3D (2026-11-30, step 1 of the mechanics plan - awaiting the owner's verdict)
+- Acts never key legs, knees, ankles or hips: they write intent to `blender/film1_3d/legs.py`, and `solve()` bakes planted feet with IK.
+- Never again: knees bending backwards, sliding feet, soles under the ground, floating without a take-off.
+- Check: `blender -b -P blender/tests/legs_test.py` must end with `LEGS ALL OK` after any change to acts, legs or the character rig.
+- Known, not fixed yet: in a kick the leg comes through the tunic and the king's coat.
+
+## Falling parchments (owner, 2026-11-30)
+- The decree pile is never placed by hand. Every parchment is its own object, dropped from a height with rigid-body physics (`blender/film1_3d/parchment.py`): some stay on the table, some slide off onto the floor, all look different. Both scenes (1 and 43 of the full film) use it.
+- Nothing floats and nothing is inside anything else. Check: `blender -b -P blender/tests/parchment_test.py` must end with `PARCH ALL OK`.
+- Loose objects in other scenes follow the same rule: gravity and contact, never hand-placed in the air.
+
+## Living backgrounds (owner, 2026-11-30; APPROVED: nothing more needs changing in the backgrounds)
+- No simple or empty scenes: every room, street, field and arena has details and activity in the background. `blender/film1_3d/life.py` dresses every set (people, animals, fire, smoke, cloth, birds, grass, crowds), built from `lifekit.py`; everything fits the era.
+- A set without a dresser prints `WARN life`. New sets must get one.
+- The background never steals the scene: `clear_view()` takes out anything in front of a character, in the ball's path, in a character's way, in the camera, or half hidden behind a head.
+- `fit_kicks()` widens and tilts the camera until every kick is in the picture.

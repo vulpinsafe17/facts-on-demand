@@ -596,6 +596,8 @@ COSTUMES = {
     "han":       dict(tunic="#8a2a24", sleeve="#8a2a24", armor="#6a6a6a", belt="#3a2418", hose="#3a3030", boot="#3a2a20", hat="han_helmet"),
     "song":      dict(tunic="#4a6a8a", robe="long", belt="#c8a24a", hat="futou"),
     "greek":     dict(tunic="#f4efe4", sleeve="skin", belt="#b8893a", hose="skin", boot="#a8743a", robe="short", hat="headband"),
+    "maya":      dict(tunic="#b8482a", sleeve="skin", skin="#d8a878", belt="#e8c83a", hose="skin", boot="#8a5a34", robe="short", hat="headband", hair="#1c1612", brows="#1c1612",
+                      hairstyle="messy", facial=None, beard=None),
     "heian":     dict(tunic="#e8d8f0", trim="#9a6ac8", robe="long", sleeve="#e8d8f0", belt=None, hat="eboshi", boot="#1d1a1a"),
     "school":    dict(tunic="#2a3a6a", belt=None, hose="#3a3a44", boot="#1d1a1a", hat="cap", robe="jacket", trim="#f0ead8"),
     "victorian": dict(tunic="#26262e", belt=None, hose="#5a5a62", boot="#1a1616", hat="tophat", robe="coat", trim="#e8e2d4"),
@@ -769,19 +771,20 @@ class Character:
             sphere(f"{n}-hand{side}", 0.068, (0, 0, -0.215), white, e, seg=32)
             a.rotation_euler = (0, -side * self.arm_rest, 0)   # outward: a gap between arm and body
             self.arms.append(a); self.elbows.append(e)
-        # ---- legs: hip > thigh > knee > shin + whole boot; sole bottom exactly at ground
-        self.legs, self.knees = [], []
+        # ---- legs: hip > thigh > knee > shin > ankle > whole boot; sole bottom exactly at ground
+        self.legs, self.knees, self.ankles = [], [], []
         hip_x = 0.095 if not round_ else 0.11
         for side in (-1, 1):
             lg = empty(f"{n}-leg{side}", (side * hip_x, 0, 0), self.hips)
             lathe(f"{n}-thigh{side}", capsule(0.2, 0.062, 0.056), hose, lg, segs=24)
             kn = empty(f"{n}-knee{side}", (0, 0, -0.22), lg)
             lathe(f"{n}-shin{side}", capsule(0.12, 0.056, 0.055), hose, kn, segs=24)
-            lathe(f"{n}-bootshaft{side}", [(0, -0.27), (0.072, -0.27), (0.08, -0.24), (0.079, -0.16), (0.074, -0.12),
-                                           (0.065, -0.115), (0, -0.115)], boot, kn, segs=32)
-            sphere(f"{n}-toe{side}", 0.072, (0, -0.075, -0.23), boot, kn, scale=(1, 1.35, 0.62), seg=32)
-            slab(f"{n}-sole{side}", (0.16, 0.27, 0.022), (0, -0.045, -0.269), sole, kn)
-            self.legs.append(lg); self.knees.append(kn)
+            an = empty(f"{n}-ankle{side}", (0, 0, -0.16), kn)      # the whole boot turns at the ankle
+            lathe(f"{n}-bootshaft{side}", [(r, z + 0.16) for r, z in [(0, -0.27), (0.072, -0.27), (0.08, -0.24), (0.079, -0.16), (0.074, -0.12),
+                                           (0.065, -0.115), (0, -0.115)]], boot, an, segs=32)
+            sphere(f"{n}-toe{side}", 0.072, (0, -0.075, -0.07), boot, an, scale=(1, 1.35, 0.62), seg=32)
+            slab(f"{n}-sole{side}", (0.16, 0.27, 0.022), (0, -0.045, -0.109), sole, an)
+            self.legs.append(lg); self.knees.append(kn); self.ankles.append(an)
         # ---- head: ONE head whose face blends between expressions (no head swapping, one mouth)
         import face3d
         exprs = exprs or [(1, expr or spec["default"])]
