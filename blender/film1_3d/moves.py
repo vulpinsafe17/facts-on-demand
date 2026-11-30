@@ -29,7 +29,7 @@ def _busy(acts, cid):
             out.append((a[2] - FEET[a[1]][0], a[2] + FEET[a[1]][1]))
         elif a[1] == "cheer" and not (len(a) > 4 and a[4] is False):
             out.append((a[2] - 0.1, (a[3] if len(a) > 3 else a[2] + 2) + 0.4))
-        elif a[1] in ("walk", "catch", "write", "ears", "angry", "bow"):
+        elif a[1] in ("walk", "catch", "write", "ears", "angry", "bow", "sew", "hidefoot"):
             out.append((a[2] - 0.2, (a[3] if len(a) > 3 else a[2] + 1) + 0.4))
     return sorted(out)
 

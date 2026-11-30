@@ -15,6 +15,7 @@ import life as LIFE
 import lifekit
 import ballplay as BP
 import moves as MV
+import sets_a, propsx as PX
 import body as BODY
 _PLAN = (sys.argv[sys.argv.index("--plan") + 1] if "--plan" in sys.argv else "test")
 if _PLAN == "full":
@@ -66,7 +67,9 @@ def build_props(seg, cast, F, info, full=None):
     for p in seg.get("props", []):
         kind, name = p[0], p[1]
         a = p[2:]
-        if kind == "scroll":                      # attached to a hand
+        if kind in PX.PROPS:
+            PX.PROPS[kind](name, a, cast, F)
+        elif kind == "scroll":                      # attached to a hand
             ch = cast[a[0]]
             o = SETS.scroll(name, (0, 0, 0), length=0.45, r=0.045, rot=(0, 0, 0))
             o.parent = _hand(ch, a[1]); o.location = (0, -0.06, -0.3); o.rotation_euler = (0, math.pi / 2, 0)
@@ -92,7 +95,7 @@ def build_props(seg, cast, F, info, full=None):
                     p[2][:] = [(q / 30, tuple(pos[min(F, q + 1)])) for q in range(0, F, 6)]      # the real path, for clear_view
                 print("  check: ball", "; ".join(notes) or "no contact")
             elif mode == "still":
-                mk(name, a[0])
+                mk(name, a[0], *([a[1]] if len(a) > 1 else []))
             elif mode == "spin":
                 b = mk(name, a[0], r=0.2)
                 k.key(b, "rotation_euler", 1, (0, 0, 0)); k.key(b, "rotation_euler", F, (0.3, 0, 2.4))
@@ -363,7 +366,7 @@ def build_segment(seg, F, shot_start=0.0):
     cast = {}
     for i, c in enumerate(seg.get("cast", [])):
         if c["who"] == "npc":
-            ch = c3.Character("npc", c["loc"], c["rz"], name=c["id"], spec=c3.npc_spec(c["npc"], c.get("npc_era") or "medieval"))
+            ch = c3.Character("npc", c["loc"], c["rz"], name=c["id"], spec=c3.npc_spec(c["npc"], c.get("npc_era") or "medieval", **c.get("over", {})), exprs=c.get("exprs"))
         elif c["who"] == "woman":
             ch = c3.Character("npc", c["loc"], c["rz"], name=c["id"], spec=c3.woman_spec(c["npc"], c.get("kit") or "#c8282a", era=c.get("npc_era") or "modern"))
         else:
@@ -395,6 +398,13 @@ def build_segment(seg, F, shot_start=0.0):
         A.solve(ch, F)                     # feet, knees and hips (planted feet never slide)
     build_props(seg, cast, F, info, seg)
     build_camera(seg["cam"], F)
+    for o, loc in PX.HUD:
+        o.parent, o.location = sc.camera, tuple(q * 35 / 35 for q in loc)
+        o.scale = (1, 1, 1) if not o.animation_data else o.scale
+    for o in PX.TO_CAM:
+        c = o.constraints.new("TRACK_TO")
+        c.target, c.track_axis, c.up_axis = sc.camera, ("TRACK_Z" if o.type == "FONT" else "TRACK_NEGATIVE_Y"), ("UP_Y" if o.type == "FONT" else "UP_Z")
+    PX.HUD.clear(); PX.TO_CAM.clear()
     for o in FACE_CAM:
         c = o.constraints.new("TRACK_TO")
         c.target, c.track_axis, c.up_axis = sc.camera, "TRACK_NEGATIVE_Y", "UP_Z"

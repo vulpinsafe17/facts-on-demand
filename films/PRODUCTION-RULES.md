@@ -181,7 +181,7 @@ Claude checks every film against all ten. A shot that fails one is fixed before 
 - Check: `blender -b -P blender/tests/grip_test.py` must end with `GRIP ALL OK` after any change to arms, acts or the ball.
 - Figures move about: they come walking or running into the scene, pace while they talk, run after the ball, celebrate on the move (`blender/film1_3d/moves.py`). No scene where everybody only stands on the spot, if there is room to move.
 - It is fine that somebody turns the back to the camera while going somewhere.
-- The owner found the other motions in the step 2 test film (12 scenes) fairly good.
+- **Step 2 (mechanics: feet, body, cloth, ball physics, grip, walking and running) APPROVED by the owner 2026-11-30.** Never let it regress; run legs, grip and parchment tests after every change.
 
 ## Living backgrounds (owner, 2026-11-30; APPROVED: nothing more needs changing in the backgrounds)
 - No simple or empty scenes: every room, street, field and arena has details and activity in the background. `blender/film1_3d/life.py` dresses every set (people, animals, fire, smoke, cloth, birds, grass, crowds), built from `lifekit.py`; everything fits the era.

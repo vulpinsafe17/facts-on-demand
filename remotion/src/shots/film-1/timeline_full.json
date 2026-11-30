@@ -44,9 +44,9 @@
    "i": 5,
    "start": 25.12,
    "end": 31.218,
-   "kind": "owl",
-   "bg": null,
-   "label": "owl"
+   "kind": "bg",
+   "bg": "scholar-study",
+   "label": ""
   },
   {
    "i": 6,
@@ -61,16 +61,16 @@
    "start": 35.456,
    "end": 39.902,
    "kind": "bg",
-   "bg": "han-palace-court",
+   "bg": "song-street",
    "label": ""
   },
   {
    "i": 8,
    "start": 39.902,
    "end": 45.336,
-   "kind": "card",
-   "bg": null,
-   "label": "蹴鞠  =  \"kick ball\""
+   "kind": "bg",
+   "bg": "han-training-field",
+   "label": ""
   },
   {
    "i": 9,
@@ -125,7 +125,7 @@
    "start": 92.74,
    "end": 97.664,
    "kind": "bg",
-   "bg": "song-street",
+   "bg": "han-training-field",
    "label": ""
   },
   {
@@ -148,25 +148,25 @@
    "i": 18,
    "start": 113.082,
    "end": 118.145,
-   "kind": "card",
-   "bg": null,
-   "label": "RED CARD"
+   "kind": "bg",
+   "bg": "han-palace-court",
+   "label": ""
   },
   {
    "i": 19,
    "start": 118.145,
    "end": 125.273,
-   "kind": "owl",
-   "bg": null,
-   "label": "owl"
+   "kind": "bg",
+   "bg": "han-palace-court",
+   "label": ""
   },
   {
    "i": 20,
    "start": 125.273,
    "end": 133.543,
-   "kind": "card",
-   "bg": null,
-   "label": "CHINA  ·  ?  ·  ENGLAND"
+   "kind": "bg",
+   "bg": "world-map",
+   "label": ""
   },
   {
    "i": 21,
@@ -349,7 +349,7 @@
    "start": 281.807,
    "end": 292.516,
    "kind": "bg",
-   "bg": "decree-table",
+   "bg": "decree-table-2",
    "label": ""
   },
   {

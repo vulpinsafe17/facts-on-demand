@@ -319,6 +319,41 @@ def catch(ch, t, t1):
         key(ch.torso, "rotation_euler", f(tt), (x, 0, 0))
 
 
+def sew(ch, t0, t1):
+    """Busy hands in front of the chest: sewing, building, filling a ball."""
+    t, i = t0, 0
+    for h, q in ((0, -1), (1, 1)):
+        key(ch.arms[h], "rotation_euler", f(t0 - 0.3), _rest_arm(ch, h))
+        key(ch.elbows[h], "rotation_euler", f(t0 - 0.3), (0, 0, 0))
+    while t < t1:
+        for h, q in ((0, -1), (1, 1)):
+            up = 0.25 if (i + h) % 2 else 0.0
+            key(ch.arms[h], "rotation_euler", f(t), (-0.95 - up, -q * 0.2, 0))
+            key(ch.elbows[h], "rotation_euler", f(t), (-0.45 + up * 0.8, 0, 0))
+        key(ch.torso, "rotation_euler", f(t), (0.12, 0, 0.05 * (1 if i % 2 else -1)))
+        key(ch.head, "rotation_euler", f(t), (0.08, 0, 0.08 * (1 if i % 4 < 2 else -1)))
+        t, i = t + 0.3, i + 1
+    for h in (0, 1):
+        key(ch.arms[h], "rotation_euler", f(t1 + 0.4), _rest_arm(ch, h))
+        key(ch.elbows[h], "rotation_euler", f(t1 + 0.4), (0, 0, 0))
+
+
+def hidefoot(ch, t, t1, leg=0):
+    """Stands on one leg and hides the other foot behind it, with worried little looks down."""
+    m, sd = L.motion(ch), (-1 if leg == 0 else 1)
+    m.swing(leg, [(f(t), 0, 0, 0), (f(t + 0.35), -0.14, 0.14, 0.7), (f(t1), -0.14, 0.14, 0.7), (f(t1 + 0.35), 0, 0, 0)])
+    m.shift([(f(t), 0), (f(t + 0.3), -sd * 0.07), (f(t1), -sd * 0.07), (f(t1 + 0.4), 0)])
+    tt, i = t + 0.3, 0
+    while tt < t1:
+        for h, q in ((0, -1), (1, 1)):
+            key(ch.arms[h], "rotation_euler", f(tt), (0.1, -q * (0.75 + 0.12 * (1 if (i + h) % 2 else -1)), 0))
+        key(ch.torso, "rotation_euler", f(tt), (0.04, 0.05 * (1 if i % 2 else -1), 0))
+        key(ch.head, "rotation_euler", f(tt), (0.22 if i % 3 == 0 else 0.0, 0, 0.12 * (1 if i % 2 else -1)))
+        tt, i = tt + 0.45, i + 1
+    for h in (0, 1):
+        key(ch.arms[h], "rotation_euler", f(t1 + 0.4), _rest_arm(ch, h))
+
+
 def carry(ch, F):
     """Carries a ball in both hands through the whole shot."""
     B.grip(ch, [(0, B.chest(ch)), (F + 2, B.chest(ch))])
@@ -435,7 +470,7 @@ def path(obj, pts, spin=None):
         key(obj, "rotation_euler", f(pts[-1][0]), spin)
 
 
-for _n in ("idle", "talk", "point", "cheer", "shrug", "walk", "turn", "kick", "bow", "jump", "write", "angry", "cover_ears", "hold_up", "throw", "catch", "look", "hip", "swing", "shift", "nod", "glance", "on_hip"):
+for _n in ("idle", "talk", "point", "cheer", "shrug", "walk", "turn", "kick", "bow", "jump", "write", "angry", "cover_ears", "hold_up", "throw", "catch", "look", "hip", "swing", "shift", "nod", "glance", "on_hip", "sew", "hidefoot"):
     globals()[_n] = act(globals()[_n])
 ACTS = {"talk": talk, "point": point, "cheer": cheer, "shrug": shrug, "walk": walk, "turn": turn, "kick": kick, "bow": bow,
-        "jump": jump, "write": write, "angry": angry, "ears": cover_ears, "holdup": hold_up, "throw": throw, "look": look, "catch": catch, "hip": hip, "header": jump, "swing": swing, "shift": shift, "nod": nod, "glance": glance, "on_hip": on_hip}
+        "jump": jump, "write": write, "angry": angry, "ears": cover_ears, "holdup": hold_up, "throw": throw, "look": look, "catch": catch, "hip": hip, "header": jump, "swing": swing, "shift": shift, "nod": nod, "glance": glance, "on_hip": on_hip, "sew": sew, "hidefoot": hidefoot}
