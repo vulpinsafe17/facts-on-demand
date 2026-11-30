@@ -15,7 +15,7 @@ import life as LIFE
 import lifekit
 import ballplay as BP
 import moves as MV
-import sets_a, propsx as PX
+import sets_a, sets_b, propsx as PX
 import body as BODY
 _PLAN = (sys.argv[sys.argv.index("--plan") + 1] if "--plan" in sys.argv else "test")
 if _PLAN == "full":
@@ -84,8 +84,8 @@ def build_props(seg, cast, F, info, full=None):
                 FACE_CAM.append(o)                # the text is turned to the viewer
             else:
                 o.location = a[0]; o.rotation_euler = (-1.2, 0, 0)
-        elif kind.startswith("cujuball") or kind.startswith("leatherball"):
-            mk = SETS.cuju_ball if kind.startswith("cuju") else SETS.leather_ball
+        elif kind.split("_")[0] in PX.BALLS:
+            mk = PX.BALLS[kind.split("_")[0]]
             mode = kind.split("_")[1]
             if mode == "path":
                 b = mk(name, a[0][0][1])

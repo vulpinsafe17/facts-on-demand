@@ -54,7 +54,7 @@ def apply(SCENE_LIST, SHOTS):
         S(set="world-map", cast=[], props=[("bigball", "ball", (-9.2, 2.6), (8.4, -0.9), 0.1, 2.9, 0.42),
                                            ("sign", "s1", "1863", (-8.6, 3.4, 0), 0, 0.4), ("sign", "s2", "1314", (-3.6, 2.9, 0), 0.6, 0.4),
                                            ("sign", "s3", "200 BC", (7.0, 0.6, 0), 2.0, 0.45)],
-          cam=keys([(0, (-8.6, -5.4, 6.0), (-8.0, 2.4, 0.2)), (2.9, (7.0, -7.0, 5.2), (7.6, 0.3, 0.4))], lens=30)))
+          cam=keys([(0, (-7.0, -9.5, 9.0), (-6.8, 2.2, 0.2)), (2.9, (6.2, -9.5, 8.0), (6.6, 0.6, 0.4))], lens=30)))
     # 6  "Our story starts in China, more than two thousand years ago."
     by[6]["props"] = list(by[6].get("props", [])) + [("years", "yr", ["2026", "1863", "1314", "960", "618", "200 BC"], 0.3, 0.5)]
     # 7  "In the city of Linzi, people were obsessed with a game called cuju."
@@ -69,7 +69,7 @@ def apply(SCENE_LIST, SHOTS):
              cam=keys([(0, (0.6, -6.4, 2.6), (0, 4, 2.0)), (4.4, (-0.6, -5.0, 1.8), (0, 2, 1.2))], lens=30)))
     # 8  "It literally means kick ball. Simple name. Simple idea."
     put(8, S(set="han-training-field", dur=2.75, cast=[C("m", "main", (0, 0, 0), 0.15, era="han", exprs=[(1, "smug")])], acts=[("m", "kick", 1.15)], still=True,
-             props=[("cujuball_path", "ball", [(0, (0.1, -0.35, 0.13)), (1.15, (0.1, -0.35, 0.13)), (2.0, (0.35, -2.75, 0.75)), (2.6, (0.8, -6.5, 0.13))]),
+             props=[("cujuball_path", "ball", [(0, (0.1, -0.35, 0.13)), (1.15, (0.1, -0.35, 0.13)), (2.2, (0.32, -2.9, 0.72)), (2.7, (0.36, -3.5, 0.6))]),
                     ("hud", "kb", "cuju\n=\nkick + ball", 0.5, 2.5, 0.36, (-1.75, 0.95))],
              cam=push((0.5, -3.9, 0.8), (0.4, -3.4, 0.7), (0.1, 0, 0.65), (0.2, 0, 0.6), lens=30)),
         S(set="han-palace-court", dur=1.4, cast=[N("w", (-0.75, 0.6, 0), 1.1, 611, "song", hat="futou", exprs=[(1, "happy")])], acts=[("w", "point", 0.0, 1.3, 1, 0.1)], still=True,
@@ -95,7 +95,7 @@ def apply(SCENE_LIST, SHOTS):
                                         N("w2", (-1.0, 2.5, 0), -0.2, 631, "song", hat=None, robe="short", tunic="#5a6a4a"), N("w3", (0.6, 2.4, 0), 0.2, 632, "song", hat=None, robe="short", tunic="#8a7a5a"),
                                         N("w4", (-3.8, 0.6, 0), PI / 2, 633, "song", hat=None, robe="short", tunic="#6a4a5a")],
           acts=[("k", "point", 0.5, 1.6, -1), ("k", "talk", 1.0, 4.5), ("w1", "sew", 0.2, 5.5), ("w2", "sew", 0.6, 5.8), ("w3", "sew", 0.0, 5.0), ("w4", "walk", 0.2, 3.6, (2.4, 0.4)), ("w4", "turn", 3.7, -2.4), ("w4", "walk", 4.2, 5.9, (0.2, 0.2))],
-          props=[("bricks", "br", -3.4, 1.8, 1.75, 4, 0.3, 5.2)],
+          props=[("bricks", "br", -3.4, 1.8, 1.75, 3, 0.3, 5.2)],
           cam=keys([(0, (-2.6, -5.4, 2.4), (-0.6, 2.2, 0.8)), (6.0, (1.6, -4.4, 2.0), (0, 2.4, 0.9))], lens=32)))
     # 11  "Generals used the game to train their soldiers. It kept them fit, fast and sharp."
     xs = (-2.2, -0.9, 0.4, 1.7, 3.0)
@@ -122,7 +122,7 @@ def apply(SCENE_LIST, SHOTS):
           cam=push((0, -3.4, 1.5), (0, -2.8, 1.45), (0, 0.4, 1.0), (0, 0.4, 1.05), lens=35)))
     # 13  Gao Qiu and the emperor
     t13 = [0.6, 1.4, 2.2, 3.0, 3.8]
-    put(13, S(set="han-palace-court", cast=[C("m", "main", (-0.7, 0.2, 0), 0.25, era="song", exprs=[(1, "smug")]), C("k", "king", (1.5, 4.2, 0), -0.1, king="huizong", exprs=[(1, "neutral"), (95, "surprised")])],
+    put(13, S(set="han-palace-court", cast=[C("m", "main", (-0.7, 0.2, 0), 0.25, era="song", exprs=[(1, "smug")]), C("k", "king", (1.6, 3.2, 0), -0.1, king="huizong", exprs=[(1, "neutral"), (95, "surprised")])],
               acts=kicks("m", t13) + [("k", "walk", 2.6, 4.2, (1.3, 2.0)), ("k", "turn", 4.25, -0.3), ("k", "cheer", 5.0, 6.4, False)],
               props=[("cujuball_path", "ball", juggle(-0.7, 0.2, t13))], still=True,
               cam=push((0.6, -4.8, 1.7), (0.5, -4.0, 1.6), (0.2, 1.0, 1.0), (0.2, 1.0, 1.0), lens=33)))
@@ -151,7 +151,7 @@ def apply(SCENE_LIST, SHOTS):
     put(17, S(set="han-palace-court", dur=2.2, cast=[C("k", "king", (0, 3.0, 0), 0, king="hongwu", exprs=[(1, "angry")]), N("s", (1.7, 1.6, 0), -0.5, 400, "han", exprs=[(1, "surprised")])],
               acts=[("k", "point", 0.2, 1.4, 1, 0.0), ("s", "shrug", 0.9, 1.0)], props=[("cujuball_still", "ball", (0.75, 2.1, 0.13))], still=True, cam=push((0.4, -2.6, 1.7), (0.6, -2.2, 1.6), (0.6, 2.6, 1.0), (0.6, 2.6, 1.0), lens=35)),
         S(set="han-palace-court", cast=[N("s", (0.5, 0.4, 0), -0.1, 400, "han", exprs=[(1, "surprised")]), C("k", "king", (-1.7, 3.0, 0), 0.2, king="hongwu", exprs=[(1, "smug")])],
-          acts=[("s", "hidefoot", 0.5, 4.2), ("k", "point", 0.8, 1.6, 1, 0.0)], props=[("loneboot", "bt", (-0.45, 0.0, 0), 0.4)], still=True,
+          acts=[("s", "hidefoot", 0.5, 4.2), ("k", "point", 0.8, 1.6, 1, 0.0)], props=[("loneboot", "bt", (-0.45, 0.0, 0), 0.4, "s", 0)], still=True,
           cam=push((-0.2, -3.9, 1.0), (0, -3.5, 1.1), (-0.15, 0.6, 0.65), (-0.1, 0.8, 0.7), lens=35)))
     # 18  "Which, for a football player, is a very serious red card."
     put(18, S(set="han-palace-court", cast=[C("k", "king", (-0.75, 1.2, 0), 0.35, king="hongwu", exprs=[(1, "angry")]), N("s", (1.0, 1.0, 0), -0.6, 400, "han", exprs=[(1, "surprised")])],
@@ -161,12 +161,12 @@ def apply(SCENE_LIST, SHOTS):
     put(19, S(set="han-palace-court", dur=1.7, cast=[], props=[("cujuball_path", "ball", [(0, (-2.2, 6.0, 0.13)), (1.7, (0.2, -2.2, 0.13))])], cam=push((0.4, -4.4, 0.7), (0.5, -4.0, 0.55), (0, 2.0, 0.5), (0.1, -0.5, 0.25), lens=32)),
         S(set="museum", cast=[C("m", "main", (-1.5, 0.5, 0), 0.6, era="modern", exprs=[(1, "surprised")]), C("t", "two", (1.5, 0.6, 0), -0.6, era="modern", exprs=[(1, "happy")])],
           acts=[("t", "point", 0.5, 1.6, -1, 0.1), ("t", "talk", 0.6, 4.6, False), ("m", "nod", 2.4), ("m", "point", 3.4, 1.2, 1, 0.1)], still=True,
-          cam=keys([(0, (0, -6.2, 2.6), (0, 3, 2.2)), (2.4, (0.3, -3.2, 1.5), (0, 1.4, 1.15)), (5.6, (-0.2, -2.6, 1.45), (0, 1.5, 1.15))], lens=32)))
+          cam=keys([(0, (0, -6.2, 2.6), (0, 3, 2.2)), (2.4, (0.2, -3.0, 1.45), (0, 1.4, 1.0)), (5.6, (0, -2.6, 1.35), (0, 1.5, 0.95))], lens=32)))
     # 20  "And yet there is no evidence that it shaped the game we play today. To find that connection, we have to keep looking."
     mid = ((CHINA[0] + ENGLAND[0]) / 2 + 1.6, 1.4)
     put(20, S(set="world-map", dur=4.8, cast=[], props=[("dots", "dt", (CHINA[0] - 0.6, CHINA[1] + 0.4), mid, 18, 0.3, 2.6, "#c8282a"), ("bigtext", "q", "?", (mid[0] - 1.4, mid[1] + 0.3, 1.7), 2.8, 3.4, "#c8282a"),
                                                        ("sign", "s1", "CHINA", (CHINA[0] - 1.2, CHINA[1] + 1.0, 0), 0, 0.42), ("sign", "s2", "ENGLAND", (-8.6, 2.3, 0), 0, 0.42)],
-              cam=keys([(0, (8.0, -7.0, 5.0), (7.6, 0.4, 0.4)), (2.8, (1.6, -8.6, 7.0), (1.0, 1.4, 0.3)), (4.8, (-2.6, -10.5, 8.2), (-2.6, 2.0, 0.2))], lens=30)),
+              cam=keys([(0, (7.0, -9.5, 7.6), (6.8, 0.6, 0.4)), (2.8, (1.6, -8.6, 7.0), (1.0, 1.4, 0.3)), (4.8, (-2.6, -10.5, 8.2), (-2.6, 2.0, 0.2))], lens=30)),
         S(set="world-map", cast=[C("m", "main", (-1.6, -0.5, 0), -PI / 2, era="modern", exprs=[(1, "neutral")]), C("t", "two", (-0.5, 0.3, 0), -PI / 2, era="modern", exprs=[(1, "surprised")])],
           acts=[("m", "walk", 0.1, 2.9, (-4.2, -0.5)), ("t", "walk", 0.1, 2.9, (-3.1, 0.3)), ("m", "holdup", 0.0, 1)], props=[("magnifier", "mag", "m", "hand1"), ("sign", "sg", "GREECE", (-6.9, 0.35, 0), 0, 0.3)],
           cam=keys([(0, (-2.0, -5.0, 1.7), (-1.6, 0.2, 0.8)), (3.4, (-4.6, -4.8, 1.7), (-4.8, 0.6, 0.9))], lens=32)))

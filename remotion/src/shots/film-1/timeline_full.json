@@ -189,7 +189,7 @@
    "start": 147.359,
    "end": 154.454,
    "kind": "bg",
-   "bg": "greek-field",
+   "bg": "roman-forum",
    "label": ""
   },
   {
@@ -261,7 +261,7 @@
    "start": 210.405,
    "end": 215.699,
    "kind": "bg",
-   "bg": "med-london-street",
+   "bg": "med-muddy-field",
    "label": ""
   },
   {
@@ -269,7 +269,7 @@
    "start": 215.699,
    "end": 222.585,
    "kind": "bg",
-   "bg": "med-muddy-field",
+   "bg": "modern-town",
    "label": ""
   },
   {
@@ -340,9 +340,9 @@
    "i": 42,
    "start": 273.924,
    "end": 281.807,
-   "kind": "card",
-   "bg": null,
-   "label": "\"you base football player\"\n— King Lear"
+   "kind": "bg",
+   "bg": "globe-stage",
+   "label": ""
   },
   {
    "i": 43,

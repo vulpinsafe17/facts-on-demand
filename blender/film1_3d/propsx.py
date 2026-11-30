@@ -146,6 +146,20 @@ def glass():
     return m
 
 
+def deer_ball(name, loc, r=0.13):
+    """Kemari ball: pale deerskin, two halves tied with a band around the waist."""
+    o = ball(name, r, loc, mat("deerskin", "#e8d8b8", 0.8, noise=0.08, nscale=10), seg=40)
+    k.torus(name + "band", r * 0.98, r * 0.09, (0, 0, 0), mat("deerband", "#a8845a", 0.8), o)
+    return o
+
+
+def rubber_ball(name, loc, r=0.15):
+    return ball(name, r, loc, mat("rubber", "#1f1c1a", 0.55, noise=0.1, nscale=6, bump=0.1), seg=40)
+
+
+BALLS = {"cujuball": SETS.cuju_ball, "leatherball": SETS.leather_ball, "deerball": deer_ball, "rubberball": rubber_ball}
+
+
 def modern_ball(name, a, cast, F):
     """(loc, r): today's match ball, white with dark patches."""
     e = k.empty(name, a[0])
@@ -292,7 +306,15 @@ def red_card(name, a, cast, F):
 
 
 def lone_boot(name, a, cast, F):
-    """(loc, rz): one empty boot."""
+    """(loc, rz, cast id, leg): one empty boot; its owner stands there with a bare foot."""
+    if len(a) > 3:
+        ch, sd = cast[a[2]], (-1 if a[3] == 0 else 1)
+        for q in ("bootshaft", "toe", "sole"):
+            o = bpy.data.objects.get(f"{ch.n}-{q}{sd}")
+            if o:
+                o.hide_render = True
+        c3.sphere(name + "foot", 0.062, (0, -0.06, -0.075), mat("barefoot", "#f1dcc4", 0.6), ch.ankles[a[3]], scale=(0.95, 1.6, 0.6))
+        cyl(name + "shin", 0.045, 0.16, (0, 0, 0.0), mat("barefoot", "#f1dcc4", 0.6), ch.ankles[a[3]], verts=16)
     lea = mat("lboot", "#2e2018", 0.6)
     e = k.empty(name, a[0])
     e.rotation_euler = (0, 0, a[1])

@@ -141,7 +141,7 @@ def s_museum(F):
         box(f"vit{i}", (1.0, 1.0, 0.06), (x, y, 0.92), mat("plinthtop", "#b8893a", 0.35))
         g = box(f"vig{i}", (0.8, 0.8, 0.72), (x, y, 1.31), glass)
         g.visible_shadow = False
-        box(f"vip{i}", (0.72, 0.03, 0.26), (x, y - 0.47, 0.62), mat("brass", "#c8963a", 0.3))
+        box(f"vip{i}", (0.84, 0.03, 0.34), (x, y - 0.47, 0.62), mat("brass", "#c8963a", 0.3))
         sp = ST.point((x, y - 0.1, 2.6), 40, (1, 0.95, 0.85), 0.2)
         sp.name = f"vil{i}"
     ST.cuju_ball("museumball", (0, 1.6, 1.1), 0.17)
@@ -154,7 +154,7 @@ def s_museum(F):
         cone(f"mcr{i}", 0.04, 0.16, (4.4 + math.cos(a) * 0.18, 3.4 + math.sin(a) * 0.18, 1.12), mat("gold", "#e0b23a", 0.25), verts=6)
     box("fifab", (2.4, 0.08, 0.9), (0, 7.8, 4.1), mat("fifablue", "#1d3a7a", 0.5))
     text("FIFA", 0.75, (0, 7.72, 4.1), mat("fifawhite", "#ffffff", 0.5, emit=0.4))
-    text("CUJU\none of the earliest ball games\nplayed with the feet", 0.042, (0, 1.11, 0.62), mat("inkline", "#3a2414"))
+    text("CUJU\none of the earliest ball games\nplayed with the feet", 0.056, (0, 1.11, 0.6), mat("inkline", "#3a2414"))
     ST.area((0, -3, 4.4), (math.radians(55), 0, 0), 500, 6, (1, 0.95, 0.88))
     ST.area((0, 4, 5.0), (0, 0, 0), 260, 6, (1, 0.97, 0.92))
     return dict(focus=(0, 1.6, 1.2))

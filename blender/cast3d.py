@@ -627,6 +627,8 @@ ERA_FACE = {"main": _MAIN, "two": _TWO}
 
 KINGS = {   # the ruler (#3) of each era: robe + the right royal headwear (+ facial hair from his 2D era sheet)
     "edward":  dict(beard="#a9abae", beard_style="short"),
+    "edward3": dict(tunic="#2a4a8a", trim="#d9a83a", beard="#6a5a48", beard_style="full"),      # Edward III, the son
+    "james2":  dict(tunic="#2a5a3a", trim="#d9a83a", beard="#a86a3a", beard_style="short"),    # a later Scottish king
     "james":   dict(tunic="#24356e", trim="#d9a83a"),                        # James I of Scotland
     "henry":   dict(tunic="#5a1a3a", trim="#d9a83a"),                        # Henry VIII
     "huizong": dict(tunic="#e0b030", trim="#b8282a", crown=False, hat="futou", robe="long"),   # Song emperor
