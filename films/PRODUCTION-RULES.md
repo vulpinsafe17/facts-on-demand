@@ -18,7 +18,7 @@ Claude checks every film against all ten. A shot that fails one is fixed before 
 6. **Approved looks only.** The three main characters match their approved sheets plus the era's facial hair. Older clips are re-rendered, never reused.
 7. **Every shot is alive.** Three motion layers (character, reaction, background), no frozen figures, something new every 4-6 s, no shot longer than 8 s without movement.
 8. **Picture, voice and text belong together.** What the narrator names appears within 0.5 s of the word. Captions never cover faces or headwear. Text cards stay at most 4 s, never two in a row, and never replace a picture (see the owner rule above).
-9. **Facts first.** Every claim has two reliable sources in the film's `research.md` before any voice is paid for. Legends and disputed claims are called that in the script.
+9. **Interesting and fun first (owner, 2026-11-30; replaces "Facts first").** The film must be entertaining; it does not have to be based entirely on facts. Jokes, legends, exaggeration and simplification are welcome. How Claude applies it (proposal): the backbone (who, where, roughly when, who won) is right with one good source; pure inventions are told so that the viewer understands they are a joke or a legend.
 10. **Nothing is "done" unseen.** Order: stills -> one approved reference scene -> full low-resolution film -> final render. Claude goes through every shot of the whole film, with sound and transcript, and sends a list of what passed and what failed. Checking a few frames is never reported as checking the film.
 
 ### Owner-approved quality rules (2026-11-30; numbers kept from the proposal list)
@@ -84,7 +84,7 @@ Claude checks every film against all ten. A shot that fails one is fixed before 
 - YouTube Audio Library only, **attribution not required** (`media/library/music/clips/yt-*.mp3`, catalog says which era each fits). Not yet auditioned by the owner.
 
 ## Default guidelines (Claude's proposals, the owner had no preference - change any time)
-- Facts: every claim in a script needs two reliable sources; the source list goes in the video description.
+- Facts: see rule 9 (entertainment first). The sources that were used go in the video description.
 - Pacing: something new on screen (cut, movement, graphic) every 4-6 s; a hook in the first 10 s; no shot longer than 8 s without movement.
 - Characters: at least one of the three main characters in every story scene; the ruler (#3) only when a ruler is in the story.
 - Sound: music always low under the voice, a different track per era; no CTA/subscribe outro.

@@ -298,7 +298,7 @@ def build_segment(seg, F, shot_start=0.0):
         elif c["who"] == "woman":
             ch = c3.Character("npc", c["loc"], c["rz"], name=c["id"], spec=c3.woman_spec(c["npc"], c.get("kit") or "#c8282a", era=c.get("npc_era") or "modern"))
         else:
-            ch = c3.Character(c["who"], c["loc"], c["rz"], expr=c.get("expr"), name=c["id"], era=c.get("era"), king=c.get("king"), exprs=c.get("exprs"))
+            ch = c3.Character(c["who"], c["loc"], c["rz"], expr=c.get("expr"), name=c["id"], era=c.get("era") or ("medieval" if seg["set"].startswith("med-") else None), king=c.get("king"), exprs=c.get("exprs"))
         A.idle(ch, F, seed=i)
         cast[c["id"]] = ch
     dur = F / 30.0
