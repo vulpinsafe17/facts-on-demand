@@ -15,7 +15,7 @@ import life as LIFE
 import lifekit
 import ballplay as BP
 import moves as MV
-import sets_a, sets_b, sets_c, propsx as PX
+import sets_a, sets_b, sets_c, sets_d, propsx as PX
 import body as BODY
 _PLAN = (sys.argv[sys.argv.index("--plan") + 1] if "--plan" in sys.argv else "test")
 if _PLAN == "full":

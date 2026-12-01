@@ -581,7 +581,7 @@
    "start": 489.199,
    "end": 496.154,
    "kind": "bg",
-   "bg": "montevideo-1930",
+   "bg": "ground-1920",
    "label": ""
   },
   {
@@ -589,7 +589,7 @@
    "start": 496.154,
    "end": 507.636,
    "kind": "bg",
-   "bg": "montevideo-1930",
+   "bg": "ground-1920",
    "label": ""
   },
   {
@@ -605,40 +605,40 @@
    "start": 518.004,
    "end": 521.839,
    "kind": "bg",
-   "bg": "modern-stadium",
+   "bg": "ground-today",
    "label": ""
   },
   {
    "i": 76,
    "start": 521.839,
    "end": 529.548,
-   "kind": "card",
-   "bg": null,
-   "label": "SAILORS  ·  ENGINEERS\nTEACHERS  ·  STUDENTS"
+   "kind": "bg",
+   "bg": "world-map",
+   "label": ""
   },
   {
    "i": 77,
    "start": 529.548,
    "end": 534.18,
    "kind": "bg",
-   "bg": "solicitor-office",
+   "bg": "paris-salon",
    "label": ""
   },
   {
    "i": 78,
    "start": 534.18,
    "end": 540.032,
-   "kind": "card",
-   "bg": null,
-   "label": "FIFA  1904\n7 founding nations"
+   "kind": "bg",
+   "bg": "paris-salon",
+   "label": ""
   },
   {
    "i": 79,
    "start": 540.032,
    "end": 545.257,
-   "kind": "card",
-   "bg": null,
-   "label": "ENGLAND  JOINS:  1905"
+   "kind": "bg",
+   "bg": "paris-salon",
+   "label": ""
   },
   {
    "i": 80,
@@ -676,16 +676,16 @@
    "i": 84,
    "start": 569.908,
    "end": 574.784,
-   "kind": "owl",
-   "bg": null,
-   "label": "owl"
+   "kind": "bg",
+   "bg": "museum",
+   "label": ""
   },
   {
    "i": 85,
    "start": 574.784,
    "end": 593.198,
    "kind": "bg",
-   "bg": null,
+   "bg": "han-training-field",
    "label": ""
   },
   {

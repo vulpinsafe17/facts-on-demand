@@ -330,3 +330,5 @@ shots_b.apply(SCENE_LIST, SHOTS)        # round B: scenes 21-43
 import shots_c
 shots_c.apply(SCENE_LIST, SHOTS)        # round C: scenes 44-71
 shots_c.round_b_fixes(SHOTS)
+import shots_d
+shots_d.apply(SCENE_LIST, SHOTS)        # round D: scenes 72-87
