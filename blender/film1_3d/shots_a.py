@@ -117,8 +117,8 @@ def apply(SCENE_LIST, SHOTS):
           props=[("teamcart", "cart", (-6.0, 3.4, 0), (-1.4, 3.4, 0), 0.0, 3.0)], still=True,
           cam=push((0, -6.2, 1.9), (0, -5.0, 1.7), (0, 1, 1.1), (0, 1, 1.0), lens=32)),
         S(set="song-street", cast=[C("m", "main", (0.75, 0.4, 0), -0.6, era="song", exprs=[(1, "happy")]), N("o", (-0.75, 0.4, 0), 0.6, 656, "song", beard="#9a9a9a", facial=None, tunic="#6a2a4a", exprs=[(1, "happy")])],
-          acts=[("o", "point", 0.2, 2.0, 1, 0.0), ("m", "holdup", 0.2, -1), ("m", "nod", 2.0)],
-          props=[("coins", "co", (-0.25, 0.15, 0.95), (0.3, 0.1, 0.92), 0.6, 5)], still=True,
+          acts=[("o", "palm", 0.0, 2.6, -1, 4), ("m", "palm", 0.05, 4.0, 1), ("m", "nod", 2.2)],
+          props=[("coins", "co", "o", "hand0", "m", "hand1", 0.7, 4)], still=True,
           cam=push((0, -3.4, 1.5), (0, -2.8, 1.45), (0, 0.4, 1.0), (0, 0.4, 1.05), lens=35)))
     # 13  Gao Qiu and the emperor
     t13 = [0.6, 1.4, 2.2, 3.0, 3.8]

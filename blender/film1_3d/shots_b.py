@@ -171,8 +171,8 @@ def apply(SCENE_LIST, SHOTS):
     SHOTS[39]["props"] = list(SHOTS[39]["props"]) + [("seaside", "sea")]
     # 40  "Then there's Henry the Eighth. In 1526, he ordered a pair of football boots for four shillings."
     put(40, old(40, dur=2.1, props=[], acts=[("king", "talk", 0.3, 1.6, False), ("king", "point", 0.4, 1.0, 1)]),
-        S(set="med-throne-hall", cast=[C("k", "king", (0.9, 2.6, 0), -0.5, king="henry", exprs=[(1, "happy")]), N("s", (-0.9, 2.5, 0), 0.5, 870, "medieval", tunic="#6a5a3a", beard="#5a3a22", facial=None, exprs=[(1, "happy")])],
-          acts=[("s", "holdup", 0.2, -1), ("s", "bow", 2.6, 1.0), ("k", "point", 0.6, 2.4, -1, 0.0), ("k", "talk", 0.4, 3.6)], props=[("cutboots", "cb", "s", "hand0"), ("coins", "co", (0.45, 2.1, 0.95), (-0.35, 2.15, 0.6), 1.0, 4)], still=True,
+        S(set="med-throne-hall", cast=[C("k", "king", (0.75, 2.6, 0), -0.75, king="henry", exprs=[(1, "happy")]), N("s", (-0.75, 2.5, 0), 0.75, 870, "medieval", tunic="#6a5a3a", beard="#5a3a22", facial=None, exprs=[(1, "happy")])],
+          acts=[("s", "holdup", 0.1, 1), ("s", "palm", 0.2, 5.0, -1), ("s", "nod", 3.0), ("k", "palm", 0.3, 3.2, 1, 4), ("k", "talk", 0.4, 3.6, False)], props=[("cutboots", "cb", "s", "hand1"), ("coins", "co", "k", "hand1", "s", "hand0", 1.0, 4)], still=True,
           cam=push((0, -1.4, 1.7), (0, -0.9, 1.6), (0, 2.5, 0.95), (0, 2.5, 0.95), lens=35)))
     # 41  "In 1540, he banned football anyway. Rules for thee, boots for me."
     put(41, S(set="med-throne-hall", dur=2.8, cast=[C("k", "king", (0.8, 2.6, 0), -0.2, king="henry", exprs=[(1, "angry")]), C("t", "two", (-1.2, 1.9, 0), 0.4, exprs=[(1, "surprised"), (40, "grumpy")]), N("g", (-2.4, 2.6, 0), 0.7, 871, "medieval", tunic="#8a2a24", exprs=[(1, "angry")])],

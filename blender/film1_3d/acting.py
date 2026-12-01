@@ -338,6 +338,20 @@ def sew(ch, t0, t1):
         key(ch.elbows[h], "rotation_euler", f(t1 + 0.4), (0, 0, 0))
 
 
+def palm(ch, t, t1, side=1, flicks=0):
+    """Holds out an open hand, palm up: to receive something, or (flicks = number of tosses, 0.42 s apart) to toss it over."""
+    i = 0 if side < 0 else 1
+    B.state(ch)
+    ch.busy_hands.add(i)
+    for tt, a, e in ((t, None, 0), (t + 0.35, (-0.62, -side * 0.12, 0), -0.78), (t1, (-0.62, -side * 0.12, 0), -0.78), (t1 + 0.4, None, 0)):
+        key(ch.arms[i], "rotation_euler", f(tt), a or _rest_arm(ch, i))
+        key(ch.elbows[i], "rotation_euler", f(tt), (e, 0, 0))
+    for j in range(flicks):
+        tt = t + 0.7 + j * 0.42
+        for d, e in ((-0.14, -0.78), (-0.05, -0.62), (0.03, -0.98), (0.16, -0.78)):
+            key(ch.elbows[i], "rotation_euler", f(tt + d), (e, 0, 0))
+
+
 def hidefoot(ch, t, t1, leg=0):
     """Stands on one leg and hides the other foot behind it, with worried little looks down."""
     m, sd = L.motion(ch), (-1 if leg == 0 else 1)
@@ -470,7 +484,7 @@ def path(obj, pts, spin=None):
         key(obj, "rotation_euler", f(pts[-1][0]), spin)
 
 
-for _n in ("idle", "talk", "point", "cheer", "shrug", "walk", "turn", "kick", "bow", "jump", "write", "angry", "cover_ears", "hold_up", "throw", "catch", "look", "hip", "swing", "shift", "nod", "glance", "on_hip", "sew", "hidefoot"):
+for _n in ("idle", "talk", "point", "cheer", "shrug", "walk", "turn", "kick", "bow", "jump", "write", "angry", "cover_ears", "hold_up", "throw", "catch", "look", "hip", "swing", "shift", "nod", "glance", "on_hip", "sew", "hidefoot", "palm"):
     globals()[_n] = act(globals()[_n])
 ACTS = {"talk": talk, "point": point, "cheer": cheer, "shrug": shrug, "walk": walk, "turn": turn, "kick": kick, "bow": bow,
-        "jump": jump, "write": write, "angry": angry, "ears": cover_ears, "holdup": hold_up, "throw": throw, "look": look, "catch": catch, "hip": hip, "header": jump, "swing": swing, "shift": shift, "nod": nod, "glance": glance, "on_hip": on_hip, "sew": sew, "hidefoot": hidefoot}
+        "jump": jump, "write": write, "angry": angry, "ears": cover_ears, "holdup": hold_up, "throw": throw, "look": look, "catch": catch, "hip": hip, "header": jump, "swing": swing, "shift": shift, "nod": nod, "glance": glance, "on_hip": on_hip, "sew": sew, "hidefoot": hidefoot, "palm": palm}

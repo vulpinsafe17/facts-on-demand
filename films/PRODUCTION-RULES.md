@@ -181,6 +181,7 @@ Claude checks every film against all ten. A shot that fails one is fixed before 
 - A ball is never in the air between two hands. Whoever catches, holds, carries or throws a ball GRIPS it: both mittens press against the leather (`grip()` in `blender/film1_3d/body.py`), or it lies on an open palm. Every held frame obeys physics: the hands close on it, give with it, and let go at the release.
 - Check: `blender -b -P blender/tests/grip_test.py` must end with `GRIP ALL OK` after any change to arms, acts or the ball.
 - A ball never passes through anybody (owner, 2026-12-01). Players in a ring stand facing each other, inwards, even when that turns some backs to the camera (`facing=True` in the shot). `ballplay.plan()` prints `WARN ball met a body` when a path is wrong: fix the path, never ignore it.
+- Whatever is handed over or tossed lands where it should (owner, 2026-12-01): coins fly from one palm to another person's OPEN palm, land there and stay there. Nothing stops or disappears in mid-air (`coins` in `propsx.py`, act `palm`).
 - Figures move about: they come walking or running into the scene, pace while they talk, run after the ball, celebrate on the move (`blender/film1_3d/moves.py`). No scene where everybody only stands on the spot, if there is room to move.
 - It is fine that somebody turns the back to the camera while going somewhere.
 - **Step 2 (mechanics: feet, body, cloth, ball physics, grip, walking and running) APPROVED by the owner 2026-11-30.** Never let it regress; run legs, grip and parchment tests after every change.

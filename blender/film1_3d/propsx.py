@@ -274,15 +274,40 @@ def team_cart(name, a, cast, F):
 
 
 def coins(name, a, cast, F):
-    """(from, to, t0, n): coins tossed from hand to hand."""
+    """(giver, hand, receiver, hand, t0, n): coins lie in the giver's palm, are tossed one by one and land in the receiver's open palm,
+    where they stay and follow the hand (owner 2026-12-01: nothing stops in mid-air)."""
+    from mathutils import Vector
+    import body as B
     gold = mat("gold", "#e0b23a", 0.25)
-    for i in range(a[3]):
-        o = cyl(f"{name}{i}", 0.06, 0.015, a[0], gold, verts=20)
-        t = a[2] + i * 0.32
-        o.location = a[0]
-        o.keyframe_insert("location", frame=1)
-        pop(o, max(0.05, t - 0.3))
-        arc(o, t, t + 0.42, a[0], a[1], spin=14)
+    g, r, t0, n = cast[a[0]], cast[a[2]], a[4], a[5]
+    gi, ri = (1 if a[1] == "hand1" else 0), (1 if a[3] == "hand1" else 0)
+
+    def palm(ch, i, fr, lvl, j):
+        k_ = 0.016 * (1 if j % 2 else -1)
+        return B.hand_world(ch, i, fr) + Vector((k_, k_ * 0.6, B.MITT + 0.008 + 0.019 * lvl))
+    for j in range(n):
+        o = cyl(f"{name}{j}", 0.062, 0.018, (0, 0, 0), gold, verts=24)
+        f0 = f(t0 + j * 0.42)
+        f1 = f0 + 13
+        p0, p1 = palm(g, gi, f0, n - 1 - j, j), palm(r, ri, f1, j, j)
+        T = (f1 - f0) / 30
+        vz = (p1.z - p0.z + 4.905 * T * T) / T
+        for q in range(1, F + 1):
+            if q < f0:
+                o.location, o.rotation_euler = palm(g, gi, q, n - 1 - j, j), (0, 0, 0)
+            elif q < f1:
+                u, sec = (q - f0) / (f1 - f0), (q - f0) / 30
+                o.location = (p0.x + (p1.x - p0.x) * u, p0.y + (p1.y - p0.y) * u, p0.z + vz * sec - 4.905 * sec * sec)
+                o.rotation_euler = (u * 4 * PI, 0, 0)
+            else:
+                o.location, o.rotation_euler = palm(r, ri, q, j, j), (0, 0, 0)
+            o.keyframe_insert("location", frame=q)
+            o.keyframe_insert("rotation_euler", frame=q)
+    for o in bpy.data.objects:
+        if o.name.startswith(name) and o.animation_data and o.animation_data.action:
+            for fc in o.animation_data.action.fcurves:
+                for kp in fc.keyframe_points:
+                    kp.interpolation = "LINEAR"
 
 
 def seal(name, a, cast, F):
