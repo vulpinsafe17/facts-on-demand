@@ -119,7 +119,7 @@ def apply(SCENE_LIST, SHOTS):
           cam=push((0.4, -2.0, 2.1), (0.4, -1.5, 2.0), (0.4, 1.8, 1.0), (0.4, 1.8, 1.0), lens=33)))
     # 58  "On the 26th of October, they met at the Freemasons' Tavern in London."
     put(58, S(set=STR, cast=[C("m", "main", (1.6, 3.6, 0), R, era="victorian", exprs=[(1, "happy")]), C("t", "two", (0.2, 2.6, 0), R, era="victorian")] + [N(f"g{j}", (-0.2 - 1.2 * j, 4.2 + 0.7 * (j % 2), 0), R, 1010 + j, "victorian") for j in range(2)],
-              acts=[("m", "walk", 0.1, 3.4, (7.6, 6.4)), ("t", "walk", 0.2, 4.8, (7.2, 5.8)), ("g0", "walk", 0.2, 5.2, (5.4, 6.0)), ("g1", "walk", 0.2, 5.2, (4.2, 5.4))],
+              acts=[("m", "walk", 0.1, 2.3, (5.0, 6.0)), ("m", "walk", 2.3, 3.8, (7.7, 6.35)), ("t", "walk", 0.2, 3.3, (5.0, 6.0)), ("t", "walk", 3.3, 4.8, (7.4, 5.75)), ("g0", "walk", 0.3, 4.6, (4.6, 6.0)), ("g1", "walk", 0.4, 5.0, (3.2, 5.6))],
               props=[("tavernsign", "ts")], still=True, facing=True, cam=push((-2.6, 0.6, 1.8), (-1.2, 2.0, 1.8), (5.6, 5.8, 1.9), (5.8, 6.0, 1.9), lens=30)))
     # 59  "That night, they founded the Football Association."
     d59 = old(59)
@@ -135,8 +135,8 @@ def apply(SCENE_LIST, SHOTS):
         S(set=TAV, dur=3.0, cast=[N("g2", (-1.0, 0.4, 0), R - 0.5, 181, "victorian", exprs=[(1, "angry")]), N("g4", (-2.0, 1.1, 0), R - 0.5, 1021, "victorian", exprs=[(1, "angry")]), C("t", "two", (1.0, 0.4, 0), L + 0.5, era="victorian", exprs=[(1, "angry")]), N("g3", (2.0, 1.1, 0), L + 0.5, 1020, "victorian", exprs=[(1, "angry")])],
           acts=[("g2", "point", 0.1, 0.9, 1), ("t", "point", 1.1, 0.9, -1), ("g4", "angry", 0.4, 2.6), ("g3", "angry", 0.6, 2.8), ("g2", "talk", 0.1, 1.3, False), ("t", "talk", 1.3, 2.8, False)], props=[("hud", "hk", "HACKING", 1.2, 2.9, 0.5, (0, 1.2))], still=True,
           cam=push((0, -4.0, 1.7), (0, -3.5, 1.65), (0, 0.6, 1.15), (0, 0.6, 1.15), lens=33)),
-        S(set=TAV, cast=[C("t", "two", (0.5, 0.1, 0), L + 0.3, era="victorian", exprs=[(1, "smug")]), N("g2", (-0.46, 0.12, 0), R - 0.5, 181, "victorian", exprs=[(1, "neutral"), (36, "surprised")])],
-          acts=[("t", "kick", 1.15, 0), ("g2", "jump", 1.3, 0.3), ("g2", "hidefoot", 2.0, 3.6, 1)], still=True, cam=push((0.1, -3.6, 0.9), (0.05, -3.1, 1.0), (0, 0.1, 0.85), (0, 0.1, 0.9), lens=34)))
+        S(set=TAV, cast=[C("t", "two", (0.34, 0.2, 0), -1.1, era="victorian", exprs=[(1, "smug")]), N("g2", (-0.36, -0.14, 0), R - 0.55, 181, "victorian", exprs=[(1, "neutral"), (36, "surprised")])],
+          acts=[("t", "kick", 1.15, 0, 1.45), ("g2", "jump", 1.3, 0.3), ("g2", "hidefoot", 2.0, 3.6, 1)], still=True, facing=True, cam=push((0.1, -3.6, 0.9), (0.05, -3.1, 1.0), (0, 0.1, 0.85), (0, 0.1, 0.9), lens=34)))
     # 61  Blackheath
     by[61]["props"] = list(by[61].get("props", [])) + [("sign", "bh", "BLACKHEATH", (2.0, 0.95, 0), 0.25, 0.24, 2.0)]
     by[61]["cam"] = push((0.7, -3.9, 1.6), (0.65, -3.4, 1.5), (0.65, 0.4, 1.2), (0.65, 0.4, 1.2), lens=33)
@@ -144,18 +144,18 @@ def apply(SCENE_LIST, SHOTS):
     vot = [C("m", "main", (-2.3, 0.3, 0), 0.2, era="victorian", exprs=[(1, "happy")])] + [N(f"g{j}", (-1.1 + 1.2 * j, 0.3, 0), 0, (180, 1020, 181)[j], "victorian", exprs=[(1, "happy")]) for j in range(3)]
     put(62, S(set=TAV, dur=2.2, cast=vot + [C("t", "two", (2.75, 0.2, 0), -0.4, era="victorian", exprs=[(1, "sad")])], acts=[("m", "holdup", 0.05, 1)] + [(f"g{j}", "holdup", 0.12 + 0.1 * j, 1) for j in range(3)] + [("t", "bow", 0.6, 1.2)], props=[("rulebook", "v%s" % q, q, "hand1", "#2a6a3a", "BAN IT") for q in ("m", "g0", "g1", "g2")], still=True,
               cam=push((0.2, -5.4, 1.8), (0.2, -5.0, 1.7), (0.2, 0.3, 1.05), (0.2, 0.3, 1.05), lens=32)),
-        S(set=TAV, dur=4.7, cast=[C("m", "main", (0, 0.4, 0), 0, era="victorian", exprs=[(1, "happy")]), N("g0", (-1.35, 0.6, 0), 0.4, 180, "victorian", exprs=[(1, "happy")]), N("g1", (1.35, 0.6, 0), -0.4, 1020, "victorian", exprs=[(1, "happy")])],
+        S(set=TAV, dur=4.4, cast=[C("m", "main", (0, 0.4, 0), 0, era="victorian", exprs=[(1, "happy")]), N("g0", (-1.35, 0.6, 0), 0.4, 180, "victorian", exprs=[(1, "happy")]), N("g1", (1.35, 0.6, 0), -0.4, 1020, "victorian", exprs=[(1, "happy")])],
           acts=[("m", "holdup", 0.1, 1), ("m", "talk", 0.2, 4.4, False), ("g0", "cheer", 2.8, 4.6, False), ("g1", "cheer", 3.0, 4.6, False), ("g0", "nod", 1.0)],
           props=[("scroll_open_hand", "laws", "m", "hand1"), ("hud", "dt", "8 December 1863", 0.3, 2.5, 0.42, (0, 1.2)), ("hud", "th", "13 LAWS", 2.7, 4.6, 0.6, (0, 1.2))], still=True,
           cam=push((0.2, -4.0, 1.7), (0.1, -3.4, 1.6), (0, 0.4, 1.2), (0, 0.4, 1.2), lens=33)),
-        S(set=FRO, dur=1.2, cast=[P("a", (-1.3, 0.2, 0), R - 0.4, 970, MAR, "#1d1d22", exprs=[(1, "angry")]), P("b", (1.2, 0.2, 0), L + 0.5, 980, HAL, exprs=[(1, "happy")]), N("r", (0, 0.9, 0), 0, 1030, "victorian", exprs=[(1, "angry")])],
-          acts=[("r", "holdup", -0.2, 1), ("a", "kick", 0.45), ("r", "talk", 0.1, 1.1, False)], props=[("sign", "nh", "NO HACKING", (0, 1.5, 0), 0, 0.36, 2.5)], still=True, cam=push((0, -4.2, 1.6), (0, -3.9, 1.6), (0, 0.6, 1.4), (0, 0.6, 1.4), lens=32)),
+        S(set=FRO, dur=1.5, cast=[P("a", (-1.3, 0.2, 0), R - 0.4, 970, MAR, "#1d1d22", exprs=[(1, "angry")]), P("b", (1.2, 0.2, 0), L + 0.5, 980, HAL, exprs=[(1, "happy")]), N("r", (0, 0.9, 0), 0, 1030, "victorian", exprs=[(1, "angry")])],
+          acts=[("r", "holdup", -0.2, 1), ("a", "kick", 0.6), ("r", "talk", 0.1, 1.1, False)], props=[("sign", "nh", "NO HACKING", (0, 1.5, 0), 0, 0.36, 2.5)], still=True, cam=push((0, -4.2, 1.6), (0, -3.9, 1.6), (0, 0.6, 1.4), (0, 0.6, 1.4), lens=32)),
         S(set=FRO, cast=[P("a", (-2.6, 0.2, 0), R, 970, MAR, "#1d1d22", exprs=[(1, "happy"), (34, "surprised")]), N("r", (0.6, 0.6, 0), -0.5, 1030, "victorian", exprs=[(1, "angry")])],
           acts=[run("a", 0.0, 0.95, (-0.8, 0.1)), ("a", "turn", 1.0, 0.5), ("r", "point", 0.4, 1.6, -1), ("r", "talk", 0.2, 2.2, False)], props=[("leatherball_carry", "ball", "a", "hand1"), ("sign", "nr", "NO RUNNING\nWITH THE BALL", (2.3, 1.2, 0), 0, 0.27, 1.8)], still=True,
           cam=push((0.8, -4.6, 1.6), (0.8, -4.2, 1.6), (0.8, 0.5, 1.2), (0.8, 0.5, 1.2), lens=32)))
     # 63  "Blackheath walked out to keep playing their way."
     put(63, S(set=STR, cast=[C("t", "two", (6.4, 6.0, 0), L, era="victorian", exprs=[(1, "angry")])] + [N(f"g{j}", (7.1 + 0.5 * j, 6.0, 0), L, 1040 + j, "victorian", exprs=[(1, "angry")]) for j in range(2)],
-              acts=[("t", "walk", 0.0, 3.2, (1.4, 2.8)), ("g0", "walk", 0.5, 3.4, (1.6, 5.6)), ("g1", "walk", 1.0, 3.5, (3.2, 7.4))], props=[("tavernsign", "ts"), ("ovalball_carry", "ov", "t", "hand1")], still=True, facing=True,
+              acts=[("t", "walk", 0.0, 0.9, (4.9, 6.0)), ("t", "walk", 0.9, 3.3, (1.4, 2.8)), ("g0", "walk", 0.3, 1.6, (4.9, 6.0)), ("g0", "walk", 1.6, 3.4, (2.2, 5.4)), ("g1", "walk", 1.0, 2.5, (4.9, 6.0)), ("g1", "walk", 2.5, 3.4, (3.9, 7.0))], props=[("tavernsign", "ts"), ("ovalball_carry", "ov", "t", "hand1")], still=True, facing=True,
               cam=push((-1.6, 0.4, 1.7), (-1.4, 0.0, 1.6), (4.6, 5.2, 1.5), (3.4, 4.2, 1.3), lens=30)))
     # 64  "And that's the moment football and rugby officially went their separate ways."
     put(64, S(set=SCH, cast=[C("m", "main", (-0.7, 0.2, 0), 0.4, era="victorian", exprs=[(1, "happy")]), C("t", "two", (0.7, 0.2, 0), -0.4, era="victorian", exprs=[(1, "grumpy")])] + line("a", 2, -1.2, 1.5, -0.7, 0.8, L, 930, "#f2efe6", RED) + line("b", 2, 1.2, 1.5, 0.7, 0.8, R, 940, "#26262e", BLUE),
@@ -178,7 +178,7 @@ def apply(SCENE_LIST, SHOTS):
         S(set=CRI, dur=2.6, cast=line("a", 4, -0.9, 3.4, -0.75, 0.25, 0.25, 1050, WAN, "#4a2a6a", [(1, "happy")]) + line("b", 4, 0.9, 3.4, 0.75, 0.25, -0.25, 1060, ENG, RED, [(1, "happy")]) + [N("ref", (0, 3.2, 0), 0, 1070, "victorian", exprs=[(1, "happy")])],
           acts=[("ref", "holdup", 0.2, 1), ("a0", "cheer", 0.8, 2.6, False), ("b0", "cheer", 1.0, 2.6, False), ("a2", "nod", 0.6), ("b2", "nod", 0.9)], props=[("trophy", "cup", "ref", "hand1"), ("hud", "yr", "1872  FA CUP FINAL", 0.2, 2.5, 0.4, (0, 1.2))], still=True,
           cam=push((0, -3.6, 1.9), (0, -2.9, 1.8), (0, 3.4, 1.1), (0, 3.4, 1.1), lens=31)),
-        S(set=CRI, dur=2.6, cast=[C("m", "main", (-0.6, 2.0, 0), PI, era="cricket", exprs=[(1, "happy")]), P("k", (1.4, 8.4, 0), 0.0, 1061, ENG, RED, exprs=[(1, "surprised")]), P("b", (1.5, 3.4, 0), 0.5, 1062, ENG, RED, exprs=[(1, "angry")])],
+        S(set=CRI, dur=2.6, cast=[C("m", "main", (-0.6, 2.0, 0), PI, era="cricket", exprs=[(1, "happy")]), P("k", (1.4, 8.4, 0), 0.0, 1061, ENG, RED, exprs=[(1, "surprised")]), P("b", (3.2, 5.4, 0), 0.1, 1062, ENG, RED, exprs=[(1, "angry")])],
           acts=[("m", "kick", 0.8), ("k", "jump", 1.2, 0.4), ("m", "cheer", 1.6, 2.6)], props=[("goal", "g", (0, 9.4, 0), "tape"), ("leatherball_path", "ball", [(0, (-0.5, 1.6, 0.13)), (0.8, (-0.5, 1.6, 0.13)), (1.7, (-1.4, 10.6, 1.1)), (2.5, (-1.6, 14, 0.13))])], still=True, facing=True,
           cam=push((1.8, -1.6, 1.7), (1.4, -1.0, 1.7), (-0.3, 5, 1.0), (-0.3, 6, 1.0), lens=32)),
         S(set=CRI, cast=[C("m", "main", (-2.6, 2.6, 0), 0.4, era="cricket", exprs=[(1, "happy")]), P("a1", (-1.85, 3.6, 0), 0.3, 1050, WAN, "#4a2a6a", [(1, "happy")]), P("b0", (2.5, 2.8, 0), -0.4, 1061, ENG, RED, [(1, "sad")]), P("b1", (1.9, 3.7, 0), -0.3, 1062, ENG, RED, [(1, "sad")])],
@@ -248,7 +248,7 @@ def round_b_fixes(SHOTS):
     away = [(-3.4, -0.6), (-2.8, 3.8), (3.2, 2.2), (2.6, -0.8), (-3.6, 2.0)]
     m["cast"] = [dict(q, loc=(q["loc"][0], q["loc"][1] * 1.2 + 0.1, 0)) if q["id"][0] in "ab" else q for q in m["cast"]]
     m["acts"] = [x if x[1] != "walk" or x[0][0] not in "ab" else (x[0], "walk", x[2], x[3], (x[4][0], x[4][1] * 1.2 + 0.1), True) for x in m["acts"] if not (x[1] == "angry")]
-    m["acts"] += [run(f"a{j}", 3.6 + 0.1 * j, 5.2, (away[j][0] * -0.8, away[j][1] + 0.6)) for j in (0, 2, 4)] + [(f"b{j}", "angry", 3.5, 4.9) for j in (1, 3)]
+    m["acts"] += [run(f"a{j}", 3.6 + 0.1 * j, 5.2, (away[j][0] * -0.8, away[j][1] + 0.6)) for j in range(5)] + [run(f"b{j}", 3.4 + 0.1 * j, 5.2, (-away[j][0] * 0.9 + 0.4, 4.4 - 1.1 * j)) for j in range(5)]
     r = SHOTS[34]["segments"][0]
     r["props"] = [("streaks", "rn", 420) if p[0] == "rain" else p for p in r["props"]]
     g = SHOTS[42]["segments"]

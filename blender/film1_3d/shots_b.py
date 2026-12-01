@@ -118,8 +118,8 @@ def apply(SCENE_LIST, SHOTS):
         mobrun("med-muddy-field", 0.85, 1.0, 800, push((-1.2, -4.2, 1.6), (0.2, -4.2, 1.5), (-1.4, 2, 0.8), (-0.2, 2, 0.8), lens=30)),
         mobrun("country", 0.85, 1.2, 810, push((-0.6, -4.4, 1.6), (0.4, -4.2, 1.5), (-0.4, 2, 0.6), (0.4, 2, 0.6), lens=30), [("splash", "sp", 0.2, 1.4, 0.1, 0.95)]),
         d31,
-        S(set="cottage-garden", cast=[N("o", (-1.6, 2.0, 0), 0.5, 820, "medieval", exprs=[(1, "angry")], tunic="#7a3a4a")] + [N(f"v{j}", (3.4 + 0.8 * j, -0.6 + 0.5 * (j % 2), 0), -PI / 2, 821 + j, "medieval", exprs=[(1, "happy")]) for j in range(3)],
-          acts=[("o", "angry", 0.1, 1.4), ("o", "talk", 0.1, 1.5)] + [run(f"v{j}", 0.0, 1.7, (0.2 + 0.8 * j, -0.8 + 0.5 * (j % 2))) for j in range(3)],
+        S(set="cottage-garden", cast=[N("o", (-1.6, 2.0, 0), 0.5, 820, "medieval", exprs=[(1, "angry")], tunic="#7a3a4a")] + [N(f"v{j}", (3.4 + 0.8 * j, -1.0 + 0.35 * (j % 2), 0), -PI / 2, 821 + j, "medieval", exprs=[(1, "happy")]) for j in range(3)],
+          acts=[("o", "angry", 0.1, 1.4), ("o", "talk", 0.1, 1.5)] + [run(f"v{j}", 0.0, 1.7, (0.2 + 0.8 * j, -1.0 + 0.35 * (j % 2))) for j in range(3)],
           props=[("leatherball_path", "ball", [(0, (1.8, 1.4, 0.13)), (1.6, (-0.2, 0.8, 0.13))])], still=True, cam=push((0.4, -5.2, 1.8), (0.2, -4.8, 1.7), (0.2, 2.2, 0.9), (0.2, 2.2, 0.9), lens=30)))
     # 32  mob football, chaos: two crowds run into each other
     A_ = [N(f"a{j}", (-5.0 - 0.9 * (j % 2), 0.2 + 0.8 * j, 0), PI / 2, 830 + j, "medieval", exprs=[(1, "angry")]) for j in range(5)]

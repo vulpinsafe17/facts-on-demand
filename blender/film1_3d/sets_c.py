@@ -182,8 +182,9 @@ def scoreboard(name, a, cast, F):
     o.parent = e
     for s, n, dt in ((-1, sl, 0), (1, sr, 0.5)):
         c = k.empty(f"{name}c{s}", (s * 0.75, -0.07, 1.62), e)
-        box(f"{name}cb{s}", (0.6, 0.03, 0.8), (0, 0, 0), mat("sbcard", "#f4ecd8", 0.8), c, bevel=0.01)
-        q = SA.text(str(n), 0.72, (0, -0.02, 0), mat("ink", "#141018", 0.4), 0.006, name=f"{name}q{s}")
+        wd = 0.6 if len(str(n)) < 3 else 1.15
+        box(f"{name}cb{s}", (wd, 0.03, 0.8), (0, 0, 0), mat("sbcard", "#f4ecd8", 0.8), c, bevel=0.01)
+        q = SA.text(str(n), 0.72 if len(str(n)) < 3 else 0.6, (0, -0.02, 0), mat("ink", "#141018", 0.4), 0.006, name=f"{name}q{s}")
         q.parent = c
         if t is not None:
             PX.pop(c, t + dt)

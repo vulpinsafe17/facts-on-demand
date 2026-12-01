@@ -370,7 +370,7 @@ def d_song(F, rnd, A, ph):
             extra((sx * 4.0, y - 0.9 + (1.6 if sx > 0 else 0) + 1.8, 0), -sx * 0.3, "song", 5 + i * 2 + (sx > 0), F, ("chat", "watch")[i % 2])
     group("song", (-1.6, 17.0), 3, F, rnd, "chat", v0=2)
     group("song", (1.9, 24.0), 4, F, rnd, "chat", v0=6)
-    for sd, (a, b) in enumerate((((-2.6, 26), (-2.4, 9)), ((2.2, 8.5), (2.4, 24)), ((0.4, 30), (0.2, 14)))):
+    for sd, (a, b) in enumerate((((-2.6, 26), (-2.4, 12.5)), ((2.2, 12.5), (2.4, 24)), ((0.4, 30), (0.2, 14)))):
         L.walker("song", a, b, 0.0, max(3, F / 30), F, 741 + sd, A)
     for o in list(bpy.data.objects):                    # lanterns hang and sway
         if o.name.startswith("slan"):
@@ -404,7 +404,7 @@ def d_greek(F, rnd, A, ph):
     group("greek", (-5.6, 7.2), 3, F, rnd, "chat", v0=3)
     group("greek", (6.2, 8.0), 4, F, rnd, "clap", v0=7)
     L.walker("greek", (-9, 10.5), (9, 10.8), 0.0, max(3, F / 30), F, 751, A)
-    L.walker("greek", (10, 11.8), (-6, 11.6), 0.0, max(3, F / 30), F, 752, A)
+    L.walker("greek", (8.4, 11.3), (-6, 11.5), 0.0, max(3, F / 30), F, 752, A)
     for i, (x, y) in enumerate(((-7.2, 10.2), (-6.7, 10.6), (7.8, 10.0), (8.3, 10.5), (-4.0, 11.6), (4.4, 11.4))):
         _amphora(x, y, 0.9 + 0.15 * (i % 2), ("#b8603a", "#8a4a2a")[i % 2])
     marble = mat("marble", "#f2eee6", 0.35, noise=0.05, nscale=3)
@@ -431,7 +431,7 @@ def d_heian(F, rnd, A, ph):
     row("heian", -8, 8, 11.6, 9, F, rnd, ("watch", "clap", "chat"), v0=0, z=1.3)
     for sx in (-1, 1):
         file_x("heian", sx * 7.1, 1.5, 9, 5, F, rnd, ("clap", "watch", "chat"), v0=3 + sx)
-    L.walker("heian", (-9, 10.0), (9, 10.0), 0.0, max(3, F / 30), F, 761, A)
+    L.walker("heian", (-5.4, 9.0), (5.4, 9.0), 0.0, max(3, F / 30), F, 761, A)
     for i, x in enumerate(range(-9, 10, 3)):            # blinds and lanterns on the hall
         waving(f"blind{x}", 2.5, 1.3, (x - 1.25 + 1.5, 12.0, 3.5), mat("blind" + str(i % 2), ("#8aa05a", "#a8b068")[i % 2], 0.9, noise=0.15, nscale=30), F, rnd, pin="top", amp=0.04)
         hang_lantern((x, 11.8, 4.6), F, rnd, 0, "#ffd890", 0.3)
@@ -554,7 +554,7 @@ def d_london(F, rnd, A, ph):
         extra((x * 0.66, y + 1.6, 0), (-0.3 if x > 0 else 0.3), "medieval", 3 + i, F, ("chat", "watch")[i % 2])
     group("medieval", (-1.4, 21), 3, F, rnd, "chat", v0=4)
     group("medieval", (1.4, 28), 4, F, rnd, "chat", v0=8)
-    for sd, (a, b) in enumerate((((-1.9, 33), (-1.7, 15)), ((1.6, 14), (1.8, 30)), ((-3.6, 26), (-3.5, 13.5)))):
+    for sd, (a, b) in enumerate((((-1.9, 33), (-1.7, 15)), ((1.6, 14), (1.8, 30)), ((-2.4, 22.4), (-2.3, 18.4)))):
         L.walker("medieval", a, b, 0.0, max(3, F / 30), F, 781 + sd, A)
     for sx in (-1, 1):
         for y in (4.4, 7.6):
@@ -635,7 +635,7 @@ def d_school(F, rnd, A, ph):
     group("school", (-7.5, 10.5), 4, F, rnd, "chat", v0=1)
     group("victorian", (8.2, 12), 3, F, rnd, "chat", v0=2)
     group("school", (10.6, 18), 3, F, rnd, "clap", v0=4)
-    for i, (a, b) in enumerate((((-11, 16), (9, 17)), ((10, 19.5), (-9, 18.6)), ((-6, 27), (8, 27)))):
+    for i, (a, b) in enumerate((((-11, 16), (9, 17)), ((10, 19.5), (-9, 18.6)), ((-4.4, 25.5), (8, 25.5)))):
         L.walker("school", a, b, 0.0, max(2.5, F / 30), F, 801 + i, A, i < 2)
     for sx in (-1, 1):                                        # path, hedges and benches in front of the school
         L.reg(box(f"shedge{sx}", (15, 0.8, 1.0), (sx * 10.5, 36.5, 0.5), mat("hedge", "#4a6a2a", noise=0.15, nscale=2)), 0.4, 0)

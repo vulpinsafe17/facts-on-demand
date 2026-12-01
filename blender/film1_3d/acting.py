@@ -191,10 +191,10 @@ def turn(ch, t, rz, dur=0.35):
     L.motion(ch).turn(f(t), f(t + dur), rz)
 
 
-def kick(ch, t, leg=1):
+def kick(ch, t, leg=1, reach=1.0):
     m = L.motion(ch)                  # (frame, forward, height, pitch) of the kicking foot
-    m.swing(leg, [(f(t - 0.4), 0, 0, 0), (f(t - 0.15), -0.22, 0.12, 0.8), (f(t) - 2, -0.02, 0.04, 0.3), (f(t), 0.24, 0.09, -0.35),
-                  (f(t + 0.13), 0.29, 0.15, -0.6), (f(t + 0.35), 0.1, 0.08, -0.1), (f(t + 0.6), 0, 0, 0)])
+    m.swing(leg, [(f(t - 0.4), 0, 0, 0), (f(t - 0.15), -0.22, 0.12, 0.8), (f(t) - 2, -0.02, 0.04, 0.3), (f(t), 0.24 * reach, 0.09, -0.35),
+                  (f(t + 0.13), 0.29 * reach, 0.15, -0.6), (f(t + 0.35), 0.1, 0.08, -0.1), (f(t + 0.6), 0, 0, 0)])
     m.dip([(f(t - 0.35), 0), (f(t - 0.12), -0.03), (f(t), -0.01), (f(t + 0.6), 0)])
     sd = -1 if leg == 0 else 1             # weight over the standing leg, body turns into the strike, arms balance
     m.shift([(f(t - 0.45), 0), (f(t - 0.2), -sd * 0.05), (f(t + 0.25), -sd * 0.05), (f(t + 0.65), 0)])
