@@ -76,6 +76,7 @@ Claude checks every film against all ten. A shot that fails one is fixed before 
 - Something always happens with the text: every word pops in exactly when Eddie says it (real word timings from `gen_voice.py`), the spoken word is lit yellow.
 - Emphasis, max 2 per caption chunk so it keeps its meaning: numbers/years spin like a slot machine (orange), key names/things = orange team colour and bigger (`hero`), bans/losses/fights slam down in red with a shake and a stamp sound (`stamp`), comic words wiggle (`wobble`).
 - Placement: TOP of the frame, because the characters stand in the lower half and their legs/boots must never be covered.
+- A caption never lies over a text in the picture, a sign, a face, a hat or boots. Before every full render: `blender/tests/caption_boxes.py` (where things are on the screen), then `tools/place_captions.py` (moves each caption to a free place).
 - Font: Lilita One, a local file in `media/library/fonts/` (SIL OFL), so every render looks the same, online or not.
 
 ## Backgrounds

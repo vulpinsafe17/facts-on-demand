@@ -67,7 +67,7 @@ def apply(SCENE_LIST, SHOTS):
     # 75  "The ban was only lifted in 1971."
     put(75, S(set="ground-today", cast=[W(f"w{j}", (-1.0 + 0.5 * j, 5.2 + 0.9 * (j % 2) + 0.5 * j, 0), 0.0, 530 + j, "#ef7a1d", "modern", exprs=[(1, "happy")]) for j in range(5)],
               acts=[run("w2", 1.0, 2.9, (0.0, -0.8)), run("w1", 1.1, 3.0, (-0.55, 0.0)), run("w3", 1.2, 3.1, (0.6, 0.2)), run("w0", 1.5, 3.4, (-0.5, 1.0)), run("w4", 1.6, 3.6, (0.5, 1.3)), ("w2", "cheer", 3.0, 4.0, False)],
-              props=[("ironsgate", "gt", 2.0, "NO WOMEN", 0.5), ("hud", "yr", "1971", 0.5, 3.0, 0.55, (0, 1.2))], still=True, cam=push((0, -5.2, 1.8), (0, -4.6, 1.7), (0, 1.2, 1.2), (0, 1.0, 1.15), lens=32)))
+              props=[("ironsgate", "gt", 2.0, "NO WOMEN", 0.5), ("hud", "yr", "1971", 0.5, 3.0, 0.55, (-1.75, 1.2))], still=True, cam=push((0, -5.2, 1.8), (0, -4.6, 1.7), (0, 1.2, 1.2), (0, 1.0, 1.15), lens=32)))
     # 76  "Meanwhile, the British game was spreading across the planet, carried by sailors, engineers, teachers and students."
     sailor = dict(tunic="#f4f4f4", sleeve="#f4f4f4", trim="#1d3a8a", hat="cap", hatcolor="#1d3a8a", hose="#1d3a8a")
     put(76, S(set="world-map", dur=3.6, cast=[], props=[("bigball", "ball", (-9.6, 2.6), (4.5, 0.6), 0.1, 3.5, 0.45), ("dots", "dt", (-9.6, 2.4), (4.5, 0.4), 18, 0.2, 3.2, "#f8f8f8"), ("sign", "s1", "BRITAIN", (-8.4, 4.4, 0), 0, 0.5)],

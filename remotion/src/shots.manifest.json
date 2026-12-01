@@ -8,7 +8,39 @@
   "transparent": false
  },
  {
-  "id": "Film1RigTest",
+  "id": "Film1",
+  "durationInSeconds": 280.84,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "transparent": false
+ },
+ {
+  "id": "Film1Full",
+  "durationInSeconds": 612,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "transparent": false
+ },
+ {
+  "id": "Film1Rough",
+  "durationInSeconds": 280.84,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "transparent": false
+ },
+ {
+  "id": "Film1Blender",
+  "durationInSeconds": 280.84,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "transparent": false
+ },
+ {
+  "id": "Film1PuppetTest",
   "durationInSeconds": 6,
   "fps": 30,
   "width": 1920,
@@ -16,11 +48,19 @@
   "transparent": false
  },
  {
-  "id": "Short1Chess",
-  "durationInSeconds": 42,
+  "id": "Film1RigLineup",
+  "durationInSeconds": 1,
   "fps": 30,
-  "width": 1080,
-  "height": 1920,
+  "width": 2600,
+  "height": 1100,
+  "transparent": false
+ },
+ {
+  "id": "Film1RigTest",
+  "durationInSeconds": 7,
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
   "transparent": false
  },
  {
@@ -41,6 +81,14 @@
  },
  {
   "id": "Short12Orbit",
+  "durationInSeconds": 42,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "transparent": false
+ },
+ {
+  "id": "Short1Chess",
   "durationInSeconds": 42,
   "fps": 30,
   "width": 1080,

@@ -10,7 +10,7 @@
 //   stamp  — bans, losses, fights: red, slams down from big, the caption block shakes
 //   wobble — comic words: keeps wiggling while it is on screen
 // The per-film word lists live in captions.json next to the film.
-// Placement: TOP of the frame. The characters stand in the lower half, and captions at the
+// Placement: TOP of the frame, unless `places` moves a caption away from a face, hat or text. The characters stand in the lower half, and captions at the
 // bottom would cover their legs and boots (see PRODUCTION-RULES: boots always visible).
 import React from 'react';
 import { Audio, Easing, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
@@ -118,12 +118,16 @@ const Word: React.FC<{ w: CWord; t: number; f: number; size: number; i: number }
 export const FilmCaptions: React.FC<{
   lines: VoLine[]; style: CaptionStyle; y?: number; size?: number; sfx?: boolean;
   hideWhen?: (t: number) => boolean;
-}> = ({ lines, style, y = 130, size = 84, sfx = true, hideWhen }) => {
+  /** per caption (key = start time, 3 decimals): [x, y, size] from tools/place_captions.py, so nothing in the picture is covered */
+  places?: Record<string, number[]>;
+}> = ({ lines, style, y: y0 = 130, size: size0 = 84, sfx = true, hideWhen, places }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = f / fps;
   const chunks = React.useMemo(() => buildChunks(lines, style), [lines, style]);
   const c = chunks.find((k) => t >= k.start - 0.02 && t < k.hold);
+  const [x, y, size] = (c && places?.[c.start.toFixed(3)]) ?? [960, y0, size0];
+  const half = x === 960 ? 880 : 390;
   const visible = c && !(hideWhen && hideWhen(t));
   let shake = 0;
   if (c) for (const w of c.words) if (w.fx === 'stamp') { const s = p(t, w.start + 0.11, w.start + 0.32); if (s > 0 && s < 1) shake = Math.sin(s * 40) * (1 - s) * 9; }
@@ -131,7 +135,7 @@ export const FilmCaptions: React.FC<{
   return (
     <>
       {visible && (
-        <div style={{ position: 'absolute', left: 80, right: 80, top: y, transform: `translate(${shake}px, ${-50 - exit * 12}%)`, opacity: 1 - exit,
+        <div style={{ position: 'absolute', left: x - half, width: half * 2, top: y, transform: `translate(${shake}px, ${-50 - exit * 12}%)`, opacity: 1 - exit,
           display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'baseline', columnGap: size * 0.36, rowGap: size * 0.1 }}>
           {c!.words.map((w, i) => <Word key={i} w={w} t={t} f={f} size={size} i={i} />)}
         </div>

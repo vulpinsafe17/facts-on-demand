@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate
 import timeline from './timeline_full.json';
 import beats from '../../../../films/film-1-football-full/beats.json';
 import capStyle from './captions.json';
+import capPos from './captions_pos.json';
 import manifest from './manifest_full.json';
 import { FilmCaptions, VoLine } from '../../lib/filmCaptions';
 import { OwlPuppet } from '../../lib/owlPuppet';
@@ -70,7 +71,7 @@ export default function Film1Full() {
           );
         });
       })}
-      <FilmCaptions lines={VO} style={capStyle} />
+      <FilmCaptions lines={VO} style={capStyle} places={capPos as Record<string, number[]>} />
       <Audio src={staticFile('projects/film-1-football-full/audio/voice.wav')} />
       {chStarts.map((a, k) => {
         const b = k + 1 < chStarts.length ? chStarts[k + 1] : total;
