@@ -42,22 +42,22 @@ def apply(SCENE_LIST, SHOTS):
     put(23, dict(old(23), set="roman-forum", cast=[N("r1", (-1.4, 0, 0), PI / 2, 410, "greek", tunic="#a8342a", sleeve="skin"), N("r2", (1.4, 0.3, 0), -PI / 2, 411, "greek", tunic="#a8342a", sleeve="skin"),
                                                    N("r3", (0.2, 1.6, 0), 0.5, 412, "greek", tunic="#f0e6d0", sleeve="skin")]))
     # 24  kemari: "A circle of players, a deerskin ball, and one goal: keep it in the air, together."
-    n, cx, cy, Rr = 8, 0.0, 3.2, 1.75
+    n, cx, cy, Rr = 8, 0.0, 3.2, 2.15
     ring = []
     for j in range(n):
         a = j * 2 * PI / n
-        who = dict(main=0, two=3).items()
         loc = (cx + math.sin(a) * Rr, cy + math.cos(a) * Rr, 0)
-        ring.append(C("m", "main", loc, PI - a, era="heian") if j == 5 else C("t", "two", loc, PI - a, era="heian") if j == 3 else N(f"k{j}", loc, PI - a, 740 + j, "heian"))
+        ring.append(C("m", "main", loc, -a, era="heian") if j == 7 else C("t", "two", loc, -a, era="heian") if j == 1 else N(f"k{j}", loc, -a, 740 + j, "heian"))
     ids = [c["id"] for c in ring]
-    order, path, acts24 = [5, 1, 3, 7, 4, 0, 2, 6], [(0, (cx, cy, 0.6))], []
+    ring.pop(4)                                   # the gap the camera looks in through
+    order, path, acts24 = [7, 2, 6, 1, 5, 0, 3, 7], [(0, (cx, cy, 0.6))], []
     for q, j in enumerate(order):
         a, t = j * 2 * PI / n, 0.7 + q * 1.0
-        path += [(t, (cx + math.sin(a) * (Rr - 0.4), cy + math.cos(a) * (Rr - 0.4), 0.25)), (t + 0.5, (cx, cy, 2.5))]
+        path += [(t, (cx + math.sin(a) * (Rr - 0.4), cy + math.cos(a) * (Rr - 0.4), 0.25)), (t + 0.5, (cx, cy, 2.6))]
         acts24.append((ids[j], "kick", t, q % 2))
     put(24, S(set="heian-garden", dur=1.9, cast=[C("m", "main", (-0.8, 2.2, 0), 0.6, era="heian")], acts=[("m", "holdup", 0.2, 1)], props=[("deerball_hand", "ball", "m", "hand1")], still=True,
               cam=push((0.2, -1.2, 1.4), (0, -0.6, 1.35), (-0.4, 2.2, 1.0), (-0.4, 2.2, 1.0), lens=36)),
-        S(set="heian-garden", cast=ring, acts=acts24, props=[("deerball_path", "ball", path)], still=True, cam=orbit((0, 3.2, 0.9), 6.4, 2.9, -0.35, 0.35, lens=32)))
+        S(set="heian-garden", cast=ring, acts=acts24, props=[("deerball_path", "ball", path)], still=True, facing=True, cam=orbit((0, 3.3, 0.7), 6.4, 4.4, -0.14, 0.14, lens=32)))
     # 25  "No winners. No losers. Very polite. Very un-football."
     put(25, old(25, dur=3.5),
         S(set="heian-garden", cast=[C("t", "two", (0, 2.0, 0), 0.0, era="modern", exprs=[(1, "surprised")]), N("k0", (-1.6, 2.3, 0), 0.9, 750, "heian", exprs=[(1, "happy")]), N("k1", (1.6, 2.3, 0), -0.9, 751, "heian", exprs=[(1, "happy")])],
@@ -67,7 +67,18 @@ def apply(SCENE_LIST, SHOTS):
     d26["cast"] = d26["cast"] + [N("v1", (-3.4, 1.2, 0), 1.9, 760, "modern", tunic="#2a5ac8"), N("v2", (3.9, 4.2, 0), -1.5, 761, "modern", tunic="#e8c83a"), N("v3", (-3.7, 3.0, 0), 1.5, 762, "modern", tunic="#c83a2a")]
     d26["acts"] = d26["acts"] + [("v1", "holdup", 0.3, 1), ("v2", "holdup", 0.6, -1), ("v3", "cheer", 1.0, 5.2, False)]
     d26["props"] = [("deerball_path",) + p[1:] if p[0] == "cujuball_path" else p for p in d26["props"]] + [("torii", "tor", 0, 7.2, 1.0), ("phone", "ph1", "v1", "hand1"), ("phone", "ph2", "v2", "hand0")]
-    d26["still"] = True
+    d26["still"] = d26["facing"] = True
+    for j in range(5):                            # the ring looks inwards, at each other
+        a = j * 2 * PI / 5
+        d26["cast"][j] = dict(d26["cast"][j], loc=(math.sin(a) * 1.75, 3 + math.cos(a) * 1.75, 0), rz=-a)
+    d26["acts"] = [(f"k{j}", "kick", 0.7 + 1.0 * q, q % 2) for q, j in enumerate((2, 0, 3, 1, 4))] + [a for a in d26["acts"] if a[0][0] == "v"]
+    p26 = [(0, (0, 3, 0.6))]
+    for q, j in enumerate((2, 0, 3, 1, 4)):
+        a = j * 2 * PI / 5
+        p26 += [(0.7 + 1.0 * q, (math.sin(a) * 1.35, 3 + math.cos(a) * 1.35, 0.25)), (1.2 + 1.0 * q, (0, 3, 2.5))]
+    d26["props"] = [("deerball_path", "ball", p26)] + [p for p in d26["props"] if not p[0].endswith("_path")]
+    d26["cast"][5:] = [N("v1", (-3.6, 1.6, 0), 1.9, 760, "modern", tunic="#2a5ac8"), N("v2", (3.9, 4.2, 0), -1.5, 761, "modern", tunic="#e8c83a"), N("v3", (-3.7, 3.4, 0), 1.5, 762, "modern", tunic="#c83a2a")]
+    d26["cam"] = keys([(0, (-0.4, -4.6, 4.8), (0, 3, 0.7)), (5.6, (0.4, -3.8, 4.2), (0, 3, 0.7))], lens=30)
     put(26, d26)
     # 27  "... more than three thousand years ago, with a heavy rubber ball. But they struck it with their hips"
     d27 = old(27)
@@ -138,6 +149,13 @@ def apply(SCENE_LIST, SHOTS):
                                              N("g", (2.0, 0.4, 0), -0.5, 861, "medieval", tunic="#8a2a24", exprs=[(1, "angry")]), C("m", "main", (-1.9, 0.5, 0), 0.6, exprs=[(1, "surprised")]), C("t", "two", (-2.8, 1.4, 0), 0.7, exprs=[(1, "grumpy")])],
               acts=[("y", "holdup", 0.2, 1), ("y", "talk", 0.4, 5.0, False), ("g", "walk", 1.6, 4.2, (3.0, 3.6)), ("m", "shrug", 1.4, 1.4), ("t", "angry", 2.0, 4.6)],
               props=[("scroll_open_hand", "procl", "y", "hand1"), ("leatherball_carry", "ball", "g", "hand1")], still=True, cam=push((0.4, -4.8, 1.8), (0.2, -4.0, 1.6), (0, 0.9, 0.95), (0, 0.9, 0.95), lens=33)))
+    # 36 and 44: kicked the way he faces (the ball went back through him)
+    for c in SHOTS[36]["cast"]:
+        if c["id"] == "m":
+            c["rz"] = -2.76
+    SHOTS[36]["facing"] = True
+    SHOTS[36]["props"] = [p if not p[0].endswith("_path") else (p[0], p[1], [(0, (1.47, 4.33, 0.13)), (1.2, (1.47, 4.33, 0.13)), (2.0, (0.4, 7, 2.4)), (2.88, (-0.5, 9, 0.13))]) for p in SHOTS[36]["props"]]
+    SHOTS[44]["props"] = [p if p[1] != "ball" else (p[0], p[1], [(0, (-1.9, -0.35, 0.13)), (1.0, (-1.9, -0.35, 0.13)), (1.9, (-1.3, -2.4, 1.1)), (2.6, (-1.0, -3.6, 0.13))]) for p in SHOTS[44]["props"]]
     # 37  "His son, Edward the Third, banned it too. He wanted his men practising archery for war, not chasing a ball."
     d37 = old(37)
     put(37, S(set="med-archery-field", dur=3.0, cast=[C("k", "king", (0.2, 0.6, 0), 0.0, king="edward3", exprs=[(1, "angry")]), C("m", "main", (-1.8, 0.4, 0), 0.7, exprs=[(1, "surprised")]), C("t", "two", (2.0, 0.6, 0), -0.7, exprs=[(1, "grumpy")])],

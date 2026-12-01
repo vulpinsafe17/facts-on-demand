@@ -240,6 +240,24 @@ def plan(seg, cast, pts, F, r=R):
                 moved += 1
     if moved:
         notes.append(f"kept out of heads in {moved} frames")
+    touch = [fr(t) for t, kd, _ in anchors if kd in ("kick", "hip", "header")]
+    hit = {}
+    for f in range(1, F + 1):                     # never through a body (owner 2026-12-01)
+        if any(abs(f - q) < 3 for q in touch):
+            continue
+        for cid, ch in cast.items():
+            if B.grip_at(ch, f) is not None:
+                continue
+            c = B.base(ch, f).translation
+            z = pos[f].z - ch.root_path[min(F, f)][2]
+            rad = (0.36 if ch.spec["build"] == "round" else 0.23) + r * 0.75
+            d = Vector((pos[f].x - c.x, pos[f].y - c.y, 0))
+            if 0.3 < z < 1.0 and d.length < rad:
+                hit[cid] = hit.get(cid, 0) + 1
+                d = d if d.length > 1e-3 else Vector((math.sin(ch.rz_path[min(F, f)]), -math.cos(ch.rz_path[min(F, f)]), 0))
+                pos[f] = Vector((c.x, c.y, pos[f].z)) + d.normalized() * rad
+    if hit:
+        notes.append("WARN ball met a body: " + ", ".join(f"{c} {n} frames" for c, n in hit.items()))
     return pos, notes
 
 

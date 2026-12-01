@@ -208,6 +208,8 @@ MAX_TURN = math.radians(55)   # faces must be visible: at worst a 3/4 view
 def face_camera(seg):
     """Turn every standing character (not walking) so its face is within MAX_TURN of the camera.
     Keeps the intended direction as much as allowed; logs every correction."""
+    if seg.get("facing"):                    # the shot itself says where they look (e.g. a ring that faces inwards)
+        return
     cm = cam_mid(seg["cam"])
     walkers = {a[0] for a in seg.get("acts", []) if a[1] == "walk"}
     for c in seg.get("cast", []):
@@ -242,7 +244,7 @@ def keep_faces(seg, cast, dur):
     """During the shot: whoever has turned more than 70 deg away from the camera (after a walk, or because the camera moved)
     steps round to a 3/4 view as soon as nothing else is going on."""
     cam = dict(seg["cam"], dur=dur)
-    for cid, ch in cast.items():
+    for cid, ch in (cast.items() if not seg.get("facing") else ()):
         m = A.L.motion(ch)
         busy = A.spans(seg.get("acts", []), cid)
         loco = [a[3] if a[1] == "walk" else a[2] + 0.5 for a in seg.get("acts", []) if a[0] == cid and a[1] in ("walk", "turn")]

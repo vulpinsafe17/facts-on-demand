@@ -148,8 +148,8 @@ def glass():
 
 def deer_ball(name, loc, r=0.13):
     """Kemari ball: pale deerskin, two halves tied with a band around the waist."""
-    o = ball(name, r, loc, mat("deerskin", "#e8d8b8", 0.8, noise=0.08, nscale=10), seg=40)
-    k.torus(name + "band", r * 0.98, r * 0.09, (0, 0, 0), mat("deerband", "#a8845a", 0.8), o)
+    o = ball(name, r, loc, mat("deerskin", "#c8945a", 0.8, noise=0.08, nscale=10), seg=40)
+    k.torus(name + "band", r * 0.98, r * 0.09, (0, 0, 0), mat("deerband", "#6a4428", 0.8), o)
     return o
 
 
