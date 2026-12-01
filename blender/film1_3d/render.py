@@ -59,6 +59,54 @@ def _hand(ch, which):
 FACE_CAM = []
 
 
+def market_cart(name, a, F):
+    """(loc, t): tips forward round its own axle. The wheels stay on the street, the front edge lands on it, the cabbages fall out
+    and roll to rest (owner 2026-12-01: the cart sank into the ground)."""
+    import random
+    (x, y, z), t = a[0], a[1]
+    wood, dark = k.mat("cartwood", "#8a5a32", noise=0.15, nscale=6), k.mat("wheel", "#3a2a1a")
+    e = k.empty(name, (x, y, z))
+    c = k.empty(name + "tip", (0, 0, 0.45), e)
+    k.box(name + "bed", (1.5, 1.0, 0.1), (0, 0, 0.14), wood, c)
+    for sx in (-1, 1):
+        k.box(name + f"side{sx}", (0.06, 1.0, 0.26), (sx * 0.72, 0, 0.3), wood, c)
+        k.torus(name + f"w{sx}", 0.4, 0.05, (sx * 0.85, 0, 0.45), dark, e, rot=(0, math.pi / 2, 0))
+        for q in range(3):
+            k.box(name + f"sp{sx}{q}", (0.05, 0.78, 0.06), (sx * 0.85, 0, 0.45), dark, e, rot=(q * math.pi / 3, 0, 0))
+        k.cyl(name + f"sh{sx}", 0.035, 1.1, (sx * 0.5, 0.95, 0.14), wood, c, rot=(math.pi / 2, 0, 0), verts=8)
+    k.box(name + "back", (1.5, 0.06, 0.26), (0, 0.47, 0.3), wood, c)
+    k.cyl(name + "ax", 0.05, 1.7, (0, 0, 0), dark, c, rot=(0, math.pi / 2, 0), verts=10)
+    ang = 1.02                                        # the front edge has just reached the street
+    f0 = A.f(t)
+    for q, v in ((0, 0), (4, 0.12), (8, 0.45), (11, 0.85), (13, ang), (15, ang - 0.07), (18, ang)):
+        k.key(c, "rotation_euler", f0 + q, (v, 0, 0))
+    rnd = random.Random(3)
+    R_ = 0.13
+    for j in range(9):
+        o = k.ball(name + f"cab{j}", R_, (0, 0, 0), k.mat("cabbage", "#7da13a", 0.6))
+        px, py = -0.52 + 0.26 * (j % 5) + (0.13 if j > 4 else 0), -0.22 + 0.3 * (j // 5)
+        st = f0 + 7 + (j * 5) % 7
+        for q in range(f0 - 1, st + 1):               # rides on the bed while it tips
+            v = 0 if q < f0 else min(0.5, 0.45 * max(0, q - f0) / 8)
+            o.location = (x + px, y + py * math.cos(v) - 0.33 * math.sin(v), z + 0.45 + py * math.sin(v) + 0.33 * math.cos(v))
+            o.keyframe_insert("location", frame=max(1, q))
+        p0, gx, gy = tuple(o.location), x + px * 1.5 + rnd.uniform(-0.2, 0.2), y - 0.95 - rnd.uniform(0, 0.8)
+        T = 0.36
+        n = int(T * 30)
+        vz = (z + R_ - p0[2] + 4.905 * T * T) / T
+        for q in range(1, n + 1):
+            u, sec = q / n, q / 30
+            o.location = (p0[0] + (gx - p0[0]) * u, p0[1] + (gy - p0[1]) * u, max(z + R_, p0[2] + vz * sec - 4.905 * sec * sec))
+            o.rotation_euler = (u * 2, 0, 0)
+            o.keyframe_insert("location", frame=st + q); o.keyframe_insert("rotation_euler", frame=st + q)
+        dx, dy = rnd.uniform(-0.25, 0.25), -rnd.uniform(0.15, 0.6)
+        for q in range(1, 25):                        # rolls out on the street
+            u = 1 - (1 - q / 24) ** 2
+            o.location = (gx + dx * u, gy + dy * u, z + R_)
+            o.rotation_euler = (2 - dy * u / R_, 0, 0)
+            o.keyframe_insert("location", frame=st + n + q); o.keyframe_insert("rotation_euler", frame=st + n + q)
+
+
 def build_props(seg, cast, F, info, full=None):
     def res(v):
         if isinstance(v, str) and v.startswith("top"):
@@ -121,15 +169,7 @@ def build_props(seg, cast, F, info, full=None):
         elif kind == "table":
             SETS.table(name, a[0], a[1], a[2], a[3])
         elif kind == "cart":
-            wood = k.mat("cartwood", "#8a5a32", noise=0.15, nscale=6)
-            c = k.empty(name, a[0])
-            k.box(name + "bed", (1.6, 1.0, 0.25), (0, 0, 0.65), wood, c)
-            for sx in (-1, 1):
-                k.torus(name + f"w{sx}", 0.42, 0.06, (sx * 0.85, 0, 0.45), k.mat("wheel", "#3a2a1a"), c, rot=(0, math.pi / 2, 0))
-            for j in range(6):
-                k.ball(name + f"cab{j}", 0.13, (-0.5 + j * 0.2, 0, 0.9), k.mat("cabbage", "#7da13a", 0.6), c)
-            k.key(c, "rotation_euler", A.f(a[1]), (0, 0, 0))
-            k.key(c, "rotation_euler", A.f(a[1] + 0.5), (-1.1, 0, 0.2))   # tips over
+            market_cart(name, a, F)
         elif kind == "chickens":
             for j in range(4):
                 ch = k.empty(name + str(j), (a[0][0] + j * 0.4, a[0][1] - j * 0.2, 0))

@@ -46,3 +46,4 @@ media/library/mixamo/
 # paid narration and the local backup: only on the PC, never in the public repo
 films/*/voice/
 /säkerhets kopia/
+media/library/hdri/

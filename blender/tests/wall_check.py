@@ -47,6 +47,25 @@ for i in R.parse_scenes(R.arg("scenes")):
             R.build_segment(seg, F, t)
             bpy.context.view_layer.update()
             so, n = solids(), n + 1
+            names = tuple(p[1] for p in seg.get("props", []))
+            mine = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(names) and not o.hide_render and not o.name.startswith(("flh", "rn", "sea", "sp", "ground", "wkd"))] if names else []
+            sunk = {}
+            for q in range(1, F + 1, 6):                # nothing sinks into the ground
+                bpy.context.scene.frame_set(q)
+                dg = bpy.context.evaluated_depsgraph_get()
+                for o in mine:
+                    m = o.evaluated_get(dg).matrix_world
+                    if max(abs(v) for v in m.to_scale()) < 0.05:
+                        continue
+                    lo = min((m @ Vector(c)).z for c in o.bound_box)
+                    if lo < -0.05:                  # the box says yes: ask the real points (a rolling wheel has no corners)
+                        lo = min((m @ v.co).z for v in o.data.vertices)
+                    if -3 < lo < -0.05:
+                        sunk[o.name] = min(lo, sunk.get(o.name, 0))
+            for nm, lo in sunk.items():
+                bad += 1
+                print(f"SUNK {name}: {nm} {lo:.2f} m below the ground", flush=True)
+            bpy.context.scene.frame_set(1)
             for ch in CAST:
                 hit = {}
                 for q in range(1, F + 1, 2):

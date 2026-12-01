@@ -128,7 +128,7 @@ def d_harbour(F, rnd, A, ph):
 
 # ------------------------------------------------------------------ the deck of an ocean liner
 def s_deck(F):
-    ST.light("day")
+    ST.light("day", mist=(150, 900))
     rnd = random.Random(85)
     box("sea", (400, 300, 0.2), (0, 120, -6), mat("seah", "#3f7a9a", 0.18, noise=0.15, nscale=0.6))
     box("deck", (30, 18, 0.4), (0, 1, -0.2), k.mat_pattern("deckplank", "#c89a64", "#8a6038", "planks", scale=6, bump=0.15))
@@ -370,7 +370,7 @@ def locomotive(name, a, cast, F):
     box(name + "cw", (0.7, 1.65, 0.7), (x + 2.1, y, 2.15), mat("shipwin", "#4a6a8a", 0.2))
     for i, (wx, r) in enumerate(((-1.8, 0.42), (-0.4, 0.62), (1.0, 0.62), (2.3, 0.42))):
         for q in (-1, 1):
-            k.torus(f"{name}w{i}{q}", r, 0.07, (x + wx, y + q * 0.8, r), mat("wheelr", "#a8282a", 0.5), rot=(PI / 2, 0, 0))
+            k.torus(f"{name}w{i}{q}", r, 0.07, (x + wx, y + q * 0.8, r + 0.07), mat("wheelr", "#a8282a", 0.5), rot=(PI / 2, 0, 0))
             for j in range(4):
                 box(f"{name}sp{i}{q}{j}", (2 * r, 0.05, 0.06), (x + wx, y + q * 0.8, r), mat("wheelr", "#a8282a", 0.5), rot=(0, j * PI / 4, 0))
     L.smoke((x - 2.2, y, 3.2), F, random.Random(4), 0.6, 5, 7, "#d8d8dc", 1.0, 110)

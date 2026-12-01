@@ -19,13 +19,46 @@ PRESETS = {
 }
 
 
+# Poly Haven skies (CC0), TEST only: FOD_HDRI=light (soft light from a real sky) or sky (the sky is seen as well). Off = the approved look.
+HDRI = {"day": ("kloofendal_48d_partly_cloudy_puresky", 1.9), "warm": ("belfast_sunset_puresky", 0.65), "grey": ("kloofendal_overcast_puresky", 0.7),
+        "night": ("kloppenheim_02_puresky", 0.6), "frost": ("snow_field_2_puresky", 0.7)}
+
+
+def hdri(preset, mode):
+    import os
+    f, st = HDRI[preset]
+    w = bpy.context.scene.world
+    nt = w.node_tree
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_WORLD")
+    old = out.inputs["Surface"].links[0].from_socket
+    tex = nt.nodes.new("ShaderNodeTexEnvironment")
+    tex.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "media", "library", "hdri", f + ".hdr"), check_existing=True)
+    mp, tc = nt.nodes.new("ShaderNodeMapping"), nt.nodes.new("ShaderNodeTexCoord")
+    nt.links.new(tc.outputs["Generated"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], tex.inputs["Vector"])
+    cl = nt.nodes.new("ShaderNodeVectorMath"); cl.operation = "MINIMUM"; cl.inputs[1].default_value = (3, 3, 3)      # our own sun lamp casts the shadows: no second sun
+    nt.links.new(tex.outputs["Color"], cl.inputs[0])
+    bg = nt.nodes.new("ShaderNodeBackground"); bg.inputs["Strength"].default_value = st
+    nt.links.new(cl.outputs["Vector"], bg.inputs["Color"])
+    if mode == "sky":
+        nt.links.new(bg.outputs[0], out.inputs["Surface"])
+    else:
+        mix, lp = nt.nodes.new("ShaderNodeMixShader"), nt.nodes.new("ShaderNodeLightPath")
+        nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0]); nt.links.new(bg.outputs[0], mix.inputs[1]); nt.links.new(old, mix.inputs[2])
+        nt.links.new(mix.outputs[0], out.inputs["Surface"])
+
+
 def light(preset, mist=None):
+    import os
+    mode = os.environ.get("FOD_HDRI", "")
     p = dict(PRESETS[preset])
     if mist:
         p["mist"] = mist
     k.world_sky(top=p["top"], horizon=p["hor"], strength=1.0 if preset != "interior" else 0.6, mist=p["mist"])
     if p["energy"]:
         k.sun(rot=(math.radians(90 - p["sun"][0]), 0, math.radians(p["sun"][1])), energy=p["energy"], color=p["scol"])
+    if mode and preset in HDRI:
+        hdri(preset, mode)
+        p["haze"] *= 0.35 if mode == "sky" else 1
     k.post(haze=p["haze"], color=hexrgb(p["hor"]))
 
 

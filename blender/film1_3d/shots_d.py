@@ -57,7 +57,7 @@ def apply(SCENE_LIST, SHOTS):
           props=[("goal", "g", (0, 9.2, 0), "net"), ("leatherball_path", "ball", [(0, (-0.5, 1.6, 0.13)), (0.9, (-0.5, 1.6, 0.13)), (1.55, (-1.6, 10.2, 1.2)), (2.0, (-1.6, 10.3, 0.13))]), ("hud", "dk", "DICK, KERR LADIES", 0.2, 3.4, 0.42, (0, 1.2))], still=True, facing=True,
           cam=push((1.6, -1.8, 1.7), (1.2, -1.2, 1.7), (-0.3, 5, 1.1), (-0.3, 5.6, 1.1), lens=31)))
     # 74  the FA's ban, 1921: kept off the grounds for fifty years
-    put(74, old(74, dur=4.0, still=True),
+    put(74, old(74, dur=4.0, still=True, cam=push((0.7, -2.6, 1.9), (0.6, -2.1, 1.8), (0.6, 1.6, 1.1), (0.6, 1.6, 1.1), lens=34)),
         S(set=GND, dur=3.0, cast=[W(f"w{j}", (-0.9 + 0.9 * j, -1.6 - 0.3 * (j % 2), 0), PI * 0.9 + 0.25 * j, 500 + j, BW, exprs=[(1, "sad" if j % 2 else "surprised")]) for j in range(3)] + [N("gd", (2.4, 1.0, 0), -0.8, 520, "victorian", exprs=[(1, "grumpy")])],
           acts=[("w1", "shrug", 1.2, 1.2), ("w0", "bow", 1.6, 1.2), ("gd", "point", 0.3, 2.2, -1)], props=[("ironsgate", "gt", 2.0, "NO WOMEN", None)], still=True, facing=True,
           cam=push((-0.9, -7.2, 2.2), (-0.6, -6.4, 2.1), (0.2, 1.2, 1.3), (0.2, 1.2, 1.3), lens=32)),
@@ -131,8 +131,8 @@ def apply(SCENE_LIST, SHOTS):
           acts=[("m", "kick", 0.6), ("k1", "kick", 1.6, 0), ("m", "kick", 2.6)], props=[("deerball_path", "ball", [(0, (0, 3.0, 1.8)), (0.6, (-1.1, 2.2, 0.25)), (1.1, (0, 2.3, 2.6)), (1.6, (1.1, 2.2, 0.25)), (2.1, (0, 2.3, 2.6)), (2.6, (-1.1, 2.2, 0.25)), (3.0, (0, 2.3, 2.2))])], still=True, facing=True,
           cam=push((0, -2.8, 2.0), (0, -2.2, 1.9), (0, 3.0, 1.15), (0, 3.0, 1.15), lens=32)),
         S(set="med-london-street", dur=3.5, cast=[C("t", "two", (-1.6, 1.4, 0), 0.5, exprs=[(1, "surprised")])] + [N(f"v{j}", (-1.2 + 0.7 * j, 6.4 + 0.5 * (j % 2), 0), 0.0, 790 + j, "medieval", exprs=[(1, "happy")]) for j in range(5)],
-          acts=[run(f"v{j}", 0.0, 2.6, (-0.4 + 0.75 * j, 2.0 + 0.6 * (j % 2))) for j in range(5)] + [("t", "ears", 0.8, 3.2)], props=[("cart", "cart", (2.1, 0.9, 0), 1.0), ("chickens", "chick", (1.6, 0.2, 0), 0.9), ("leatherball_path", "ball", [(0, (0.2, 5.0, 1.8)), (0.9, (0.8, 2.6, 1.0)), (2.0, (0.4, -0.6, 0.13))])], still=True,
-          cam=push((0, -4.4, 1.9), (0, -3.8, 1.7), (0.1, 1.6, 0.9), (0.1, 1.6, 0.9), lens=32)),
+          acts=[run(f"v{j}", 0.0, 2.6, (-0.8 + 0.6 * j, 2.4 + 0.6 * (j % 2))) for j in range(5)] + [("t", "ears", 0.8, 3.2)], props=[("cart", "cart", (2.3, 1.3, 0), 1.0), ("chickens", "chick", (1.6, 0.2, 0), 0.9), ("leatherball_path", "ball", [(0, (0.2, 5.0, 1.8)), (0.9, (0.8, 2.6, 1.0)), (2.0, (0.4, -0.6, 0.13))])], still=True,
+          cam=push((0.3, -5.2, 2.0), (0.3, -4.6, 1.9), (0.3, 1.6, 0.85), (0.3, 1.6, 0.85), lens=32)),
         S(set=SCH, dur=2.4, cast=[C("m", "main", (-0.65, 0.2, 0), R - 0.5, era="school", exprs=[(1, "angry")]), C("t", "two", (0.65, 0.2, 0), L + 0.5, era="school", exprs=[(1, "angry")])],
           acts=[("t", "kick", 0.7, 0), ("m", "jump", 0.95, 0.25), ("m", "point", 1.4, 0.8, 1), ("m", "talk", 1.2, 2.4), ("t", "talk", 0.1, 0.6)], still=True, cam=push((0, -3.4, 1.4), (0, -2.9, 1.35), (0, 0.2, 0.9), (0, 0.2, 0.9), lens=33)),
         S(set=TAV, cast=[C("m", "main", (-0.45, 2.55, 0), 0.1, era="victorian", exprs=[(1, "happy")]), C("t", "two", (0.6, 2.6, 0), -0.1, era="victorian"), N("g1", (-2.1, 1.8, 0), R - 0.6, 180, "victorian", exprs=[(1, "happy")]), N("g2", (2.1, 1.8, 0), L + 0.6, 1020, "victorian", exprs=[(1, "happy")])],

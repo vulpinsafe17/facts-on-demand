@@ -90,8 +90,8 @@ def bat(name, a, cast, F):
     """(cast id, hand): a cricket bat hanging from the hand."""
     e = _hand(cast, a, (0, -0.03, -0.24))
     wil = mat("willow", "#e0c088", 0.6, noise=0.08, nscale=8)
-    cyl(name + "h", 0.022, 0.2, (0, 0, -0.02), mat("bathandle", "#2a2a3a", 0.8), e, verts=10)
-    box(name + "b", (0.115, 0.05, 0.46), (0, 0, -0.33), wil, e, bevel=0.015)
+    cyl(name + "h", 0.022, 0.16, (0, 0, -0.02), mat("bathandle", "#2a2a3a", 0.8), e, verts=10)
+    box(name + "b", (0.115, 0.05, 0.34), (0, 0, -0.26), wil, e, bevel=0.015)
 
 
 def bat_still(name, a, cast, F):
