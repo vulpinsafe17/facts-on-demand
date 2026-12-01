@@ -202,6 +202,27 @@ def tavern_sign(name, a, cast, F):
     for o in bpy.data.objects:                               # the old hanging sign would cover the name
         if o.name in ("tvs", "tvm"):
             o.hide_render = True
+    for o in list(bpy.data.objects):                         # a real doorway: the wall is built round it, people walk into a lit room
+        if o.name.startswith("terr1") and abs(o.location.y - 6) < o.dimensions.y / 2 + 0.75:
+            (x, y, z), (w, d, h) = o.location, o.dimensions
+            m, o.hide_render = o.data.materials[0], True
+            lo, hi = y - d / 2, y + d / 2
+            for q, yy in enumerate((lo + 0.1, hi - 0.1)):
+                if abs(yy - 6) > 1.0:
+                    box(f"{name}side{o.name}{q}", (w, 0.2, h), (x, yy, z), m)
+            for j, (a0, a1, b0, b1) in enumerate(((lo, min(hi, 5.3), 0, h), (max(lo, 6.7), hi, 0, h), (max(lo, 5.3), min(hi, 6.7), 2.4, h))):
+                if a1 - a0 > 0.01:
+                    box(f"{name}w{o.name}{j}", (0.4, a1 - a0, b1 - b0), (x - w / 2 + 0.2, (a0 + a1) / 2, (b0 + b1) / 2), m)
+        elif o.name == "tavdoor" or (o.name.startswith(("tw1", "wb", "wc", "sil")) and abs(o.location.y - 6) < 1.3 and o.location.z < 2.9 and o.location.x > 5):
+            o.hide_render = True
+    glow, room = mat("tavroom", "#ffb050", 0.6, emit=1.6), mat("tavroomw", "#c8783a", 0.8, emit=0.5)
+    box(name + "rb", (0.1, 4, 3), (9.0, 6, 1.5), glow)
+    for q in (-1, 1):
+        box(f"{name}rs{q}", (3, 0.1, 3), (7.5, 6 + q * 1.6, 1.5), room)
+        box(f"{name}df{q}", (0.5, 0.12, 2.4), (6.1, 6 + q * 0.7, 1.2), mat("doorframe", "#3a2414", 0.6))
+    box(name + "rf", (3.2, 3.2, 0.05), (7.5, 6, 0.0), mat("tavfloor", "#8a5a32", 0.8))
+    box(name + "rc", (3, 3.2, 0.1), (7.5, 6, 2.9), room)
+    ST.point((7.4, 6, 2.5), 120, (1, 0.75, 0.4), 0.3)
     ST.point((4.6, 6, 2.6), 160, (1, 0.8, 0.5), 0.4)
 
 
