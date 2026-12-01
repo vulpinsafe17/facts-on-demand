@@ -327,3 +327,6 @@ import shots_a
 shots_a.apply(SCENE_LIST, SHOTS)        # round A: every sentence of scenes 4-20 is shown (owner approved the plan 2026-11-30)
 import shots_b
 shots_b.apply(SCENE_LIST, SHOTS)        # round B: scenes 21-43
+import shots_c
+shots_c.apply(SCENE_LIST, SHOTS)        # round C: scenes 44-71
+shots_c.round_b_fixes(SHOTS)

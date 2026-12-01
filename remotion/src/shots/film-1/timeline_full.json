@@ -421,7 +421,7 @@
    "start": 349.823,
    "end": 356.116,
    "kind": "bg",
-   "bg": "frosty-field",
+   "bg": "cambridge-room",
    "label": ""
   },
   {
@@ -509,16 +509,16 @@
    "start": 424.922,
    "end": 428.022,
    "kind": "bg",
-   "bg": "tavern-interior",
+   "bg": "victorian-street-night",
    "label": ""
   },
   {
    "i": 64,
    "start": 428.022,
    "end": 433.2,
-   "kind": "card",
-   "bg": null,
-   "label": "FOOTBALL   |   RUGBY"
+   "kind": "bg",
+   "bg": "school-field-1840s",
+   "label": ""
   },
   {
    "i": 65,
@@ -533,7 +533,7 @@
    "start": 440.03,
    "end": 451.118,
    "kind": "bg",
-   "bg": "cricket-ground-1872",
+   "bg": "frosty-field",
    "label": ""
   },
   {
@@ -548,9 +548,9 @@
    "i": 68,
    "start": 461.938,
    "end": 466.443,
-   "kind": "card",
-   "bg": null,
-   "label": "0  –  0"
+   "kind": "bg",
+   "bg": "cricket-ground-1872",
+   "label": ""
   },
   {
    "i": 69,

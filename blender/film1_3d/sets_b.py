@@ -275,18 +275,23 @@ def torii(name, a, cast, F):
     box(name + "d", (0.4 * s, 0.16 * s, 0.6 * s), (x, y, 3.78 * s), red)
 
 
-def phone(name, a, cast, F):
+def bigphone(name, a, cast, F):
+    phone(name, a, cast, F, 1.8)
+
+
+def phone(name, a, cast, F, s=1.0):
     e = k.empty(name, (0, -0.06, -0.27))
     e.parent = cast[a[0]].elbows[1 if a[1] == "hand1" else 0]
+    e.scale = (s,) * 3
     box(name + "p", (0.12, 0.02, 0.22), (0, 0, 0), mat("phone", "#1d1d22", 0.2), e, bevel=0.01)
     box(name + "s", (0.1, 0.022, 0.18), (0, 0.004, 0), mat("screen", "#8ac8f0", 0.2, emit=1.2), e)
 
 
 def stonering(name, a, cast, F):
-    """(x, y, z): a stone ring on a pillar, open towards the camera's side."""
-    x, y, z = a
+    """(x, y, z[, turn]): a stone ring on a pillar; turn = the way its opening looks (default: along x)."""
+    x, y, z = a[:3]
     st = mat("mesostone", "#c8b490", noise=0.18, nscale=0.8, bump=0.3)
-    k.torus(name, 0.42, 0.12, (x, y, z), st, rot=(0, PI / 2, 0))
+    k.torus(name, 0.42, 0.12, (x, y, z), st, rot=(0, PI / 2, 0) if len(a) < 4 else (PI / 2, 0, a[3]))
     box(name + "p", (0.4, 0.4, z - 0.45), (x, y, (z - 0.45) / 2), st)
 
 
@@ -359,5 +364,5 @@ def rollsign(name, a, cast, F):
 
 
 import propsx as PX
-PX.PROPS.update({"whiteline": whiteline, "torii": torii, "phone": phone, "stonering": stonering, "saltire": saltire, "seaside": seaside, "splash": splash, "rain": rain,
+PX.PROPS.update({"whiteline": whiteline, "torii": torii, "phone": phone, "bigphone": bigphone, "stonering": stonering, "saltire": saltire, "seaside": seaside, "splash": splash, "rain": rain,
                  "petals": petals, "desksmall": desk_small, "cutboots": cutboots})

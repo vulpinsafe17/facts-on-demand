@@ -15,7 +15,7 @@ import life as LIFE
 import lifekit
 import ballplay as BP
 import moves as MV
-import sets_a, sets_b, propsx as PX
+import sets_a, sets_b, sets_c, propsx as PX
 import body as BODY
 _PLAN = (sys.argv[sys.argv.index("--plan") + 1] if "--plan" in sys.argv else "test")
 if _PLAN == "full":
@@ -403,6 +403,8 @@ def build_segment(seg, F, shot_start=0.0):
     for o, loc in PX.HUD:
         o.parent, o.location = sc.camera, tuple(q * 35 / 35 for q in loc)
         o.scale = (1, 1, 1) if not o.animation_data else o.scale
+    if PX.HUD:                              # the text hangs close to the lens: keep it sharp
+        sc.camera.data.dof.aperture_fstop = 16
     for o in PX.TO_CAM:
         c = o.constraints.new("TRACK_TO")
         c.target, c.track_axis, c.up_axis = sc.camera, ("TRACK_Z" if o.type == "FONT" else "TRACK_NEGATIVE_Y"), ("UP_Y" if o.type == "FONT" else "UP_Z")

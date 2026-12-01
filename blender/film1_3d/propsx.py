@@ -67,16 +67,17 @@ def hud_text(name, a, cast, F):
     o = SA.text(s, size, (0, 0, 0), mat("hudtext", "#fff4d8", 0.5, emit=1.2), 0.01, (0, 0, 0), name)
     b = SA.text(s, size, (0, 0, 0), mat("hudshade", "#2a1608", 0.9), 0.004, (0, 0, 0), name + "s")
     b.data.offset = size * 0.045
-    for q, z in ((o, -5.0), (b, -5.02)):
-        pop(q, t0, t1)
-        HUD.append((q, (xy[0], xy[1], z)))
+    for q, z in ((o, -2.0), (b, -2.008)):                     # close to the lens, so nobody walks in front of it
+        pop(q, t0, t1, 0.4)
+        q.visible_shadow = False
+        HUD.append((q, (xy[0] * 0.4, xy[1] * 0.4, z)))
 
 
 def years(name, a, cast, F):
     """(list of texts, t0, step): a calendar that runs backwards."""
     for i, s in enumerate(a[0]):
         t = a[1] + i * a[2]
-        hud_text(name + str(i), (s, t, t + a[2] - 0.05 if i + 1 < len(a[0]) else None, 0.62, (0, 0.75)), cast, F)
+        hud_text(name + str(i), (s, t, t + a[2] - 0.05 if i + 1 < len(a[0]) else None, 0.62 if len(a) < 4 else a[3], (0, 0.75 if len(a) < 4 else 1.15)), cast, F)
 
 
 def dots(name, a, cast, F):
@@ -107,14 +108,15 @@ def big_ball(name, a, cast, F):
 
 
 def sign(name, a, cast, F):
-    """(text, loc, t, size): a wooden sign on a post, put up at t."""
-    s, loc, t, size = a
+    """(text, loc, t, size[, height]): a wooden sign on a post, put up at t."""
+    s, loc, t, size = a[:4]
+    z = a[4] if len(a) > 4 else 1.25
     e = k.empty(name, loc)
     w = max(0.5, 0.62 * size * max(len(q) for q in s.split("\n")) + 0.25)
     h = size * 1.3 * (s.count("\n") + 1) + 0.12
-    cyl(name + "p", 0.035, 1.3, (0, 0, 0.65), mat("signpost", "#6a4428", 0.8), e, verts=10)
-    box(name + "b", (w, 0.06, h), (0, -0.04, 1.25), mat("signboard", "#e8d4a0", 0.8, noise=0.1, nscale=6), e, bevel=0.015)
-    o = SA.text(s, size, (0, -0.085, 1.25), mat("inkline", "#3a2414"), 0.006)
+    cyl(name + "p", 0.035, z, (0, 0, z / 2), mat("signpost", "#6a4428", 0.8), e, verts=10)
+    box(name + "b", (w, 0.06, h), (0, -0.04, z), mat("signboard", "#e8d4a0", 0.8, noise=0.1, nscale=6), e, bevel=0.015)
+    o = SA.text(s, size, (0, -0.085, z), mat("inkline", "#3a2414"), 0.006)
     o.parent = e
     if t:
         pop(e, t)

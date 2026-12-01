@@ -352,6 +352,13 @@ def palm(ch, t, t1, side=1, flicks=0):
             key(ch.elbows[i], "rotation_euler", f(tt + d), (e, 0, 0))
 
 
+def vote(ch, t, t1, side=1):
+    """One hand straight up, beside the head."""
+    i = 0 if side < 0 else 1
+    for tt, a in ((t, None), (t + 0.3, (-0.15, -side * 2.25, 0)), (t + 0.42, (-0.15, -side * 2.1, 0)), (t1, (-0.15, -side * 2.1, 0)), (t1 + 0.4, None)):
+        key(ch.arms[i], "rotation_euler", f(tt), a or _rest_arm(ch, i))
+
+
 def hidefoot(ch, t, t1, leg=0):
     """Stands on one leg and hides the other foot behind it, with worried little looks down."""
     m, sd = L.motion(ch), (-1 if leg == 0 else 1)
@@ -484,7 +491,7 @@ def path(obj, pts, spin=None):
         key(obj, "rotation_euler", f(pts[-1][0]), spin)
 
 
-for _n in ("idle", "talk", "point", "cheer", "shrug", "walk", "turn", "kick", "bow", "jump", "write", "angry", "cover_ears", "hold_up", "throw", "catch", "look", "hip", "swing", "shift", "nod", "glance", "on_hip", "sew", "hidefoot", "palm"):
+for _n in ("idle", "talk", "point", "cheer", "shrug", "walk", "turn", "kick", "bow", "jump", "write", "angry", "cover_ears", "hold_up", "throw", "catch", "look", "hip", "swing", "shift", "nod", "glance", "on_hip", "sew", "hidefoot", "palm", "vote"):
     globals()[_n] = act(globals()[_n])
 ACTS = {"talk": talk, "point": point, "cheer": cheer, "shrug": shrug, "walk": walk, "turn": turn, "kick": kick, "bow": bow,
-        "jump": jump, "write": write, "angry": angry, "ears": cover_ears, "holdup": hold_up, "throw": throw, "look": look, "catch": catch, "hip": hip, "header": jump, "swing": swing, "shift": shift, "nod": nod, "glance": glance, "on_hip": on_hip, "sew": sew, "hidefoot": hidefoot, "palm": palm}
+        "jump": jump, "write": write, "angry": angry, "ears": cover_ears, "holdup": hold_up, "throw": throw, "look": look, "catch": catch, "hip": hip, "header": jump, "swing": swing, "shift": shift, "nod": nod, "glance": glance, "on_hip": on_hip, "sew": sew, "hidefoot": hidefoot, "palm": palm, "vote": vote}
