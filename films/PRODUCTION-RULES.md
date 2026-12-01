@@ -10,6 +10,7 @@ Add to this file whenever something is changed or approved. Never undo a rule si
 ### Plan for film 1 (owner approved 2026-11-30)
 - The sentences that are NOT SHOWN / PARTLY shown get new scenes in four rounds, in this order: **A** China and the museum, **B** Middle Ages and Shakespeare, **C** England and the rules, **D** out into the world and the ending. The owner sees and approves each round before the next one starts.
 - **Round A (scenes 4-20, China and the museum) APPROVED by the owner 2026-11-30**: the style is right and is used for B, C and D (real sets and props for every sentence, several short shots per scene, text only as a sign or a small overlay). Code: `blender/film1_3d/shots_a.py`, `sets_a.py`, `propsx.py`.
+- **Round B (scenes 21-43, antiquity, Middle Ages, Shakespeare) APPROVED by the owner 2026-12-01**, after two corrections: rings face inwards with no ball through a body, and paid coins land in the open hand. Code: `shots_b.py`, `sets_b.py`.
 - Text cards become real scenes (text only as an overlay). The **owl clips go out; the owl stays only at the end**, when the film asks viewers to comment.
 - The voice is kept (no new voice credits). After the rounds: full 1080p render, film review, music and sound.
 
